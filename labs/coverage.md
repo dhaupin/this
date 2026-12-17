@@ -20,7 +20,7 @@ Nothing here is allowed to stay TBA silently: an area with no design is a hole i
 | scale, taxonomy, nodes | SPEC'D | §12 | registry discovery through nodes is TBA |
 | dialects | SPEC'D | §13 | id form (reserved list vs hash) is OPEN |
 | forges (stamp, clone, move, fork) | SPEC'D | §14 | fork semantics across states is TBA |
-| registry | STUB | `labs/design-circlebacks.md` §1 | content root locked; write as spec §15 |
+| registry | SPEC'D | §15 | TBA: subtree claims, index signing, discovery |
 | secrets | STUB | `labs/design-circlebacks.md` §2 | fingerprint + resolution-at-use locked; write as §16 |
 | permissions, roles, grants, escalations | STUB | `labs/design-circlebacks.md` §3 | self-approval question is OPEN |
 | refusal index | SPEC'D | §17 | reconcile with the codes the stubs add |

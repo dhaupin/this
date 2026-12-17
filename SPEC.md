@@ -273,11 +273,64 @@ A forge creates or mutates a tree: coreforge stamps a site, monoforge stamps a r
 
 **Offline verification.** Origin and recipe carry hashes, so a tree proves its lineage with no forge installed and no network. A forge whose work cannot be verified offline is one nobody can audit.
 
-## 15. Registry (declared, open)
+## 15. Registry
 
-A `.this/` has no name of its own: every project has one. The registry is the piece that gives a tree an identity, so names resolve, collisions are detectable, and a stranger's `.this/` can be captured rather than ignored.
+A `.this/` has no name of its own: two projects both have one. The registry gives a tree an identity, so names resolve, collisions are visible, and a stranger's folder can be cited rather than ignored.
 
-Not yet defined. What it must answer: what a `.this` is named by, who may claim a name, how a claim is proven, what happens on collision, and how a tree without a registry entry is treated. Records, nodes and forges all reference identities, so this section blocks their full definition.
+### 15.1 Identity is derived, names are claimed
+
+Every `.this/` has an identity from birth, whether or not anyone names it:
+
+    identity = this:sha256:<content root>
+
+The **content root** is a Merkle hash over the manifest and the declared records, and it **excludes `local/` and `util/`**:
+
+    contentRoot = sha256( manifest.sha256 ||
+                          sort( kind + ":" + subject + ":" + payload.sha256 for every record ) )
+
+Excluding `local/` is the whole property, not a detail: a root that includes machine-local content changes per machine, which would make every claim unverifiable. `util/` is excluded for the same reason - tooling is not content.
+
+A **name** is a claim layered on the identity: `@scope/name`. A tree without a claim reports as `this:unclaimed` and is still addressable by identity. That is what capture means - the tree was never invisible.
+
+### 15.2 The claim record
+
+    { "id": "sha256:...:claim", "kind": "claim", "subject": "@dhaupin/keystone",
+      "producer": "this-core 3.0.0", "at": "...",
+      "payload": { "sha256": "...", "location": "private/claims/@dhaupin/keystone.json" },
+      "meta": { "identity": "this:sha256:...", "claimant": "dhaupin",
+                "proof": { "kind": "repo", "ref": "dhaupin/keystone@main" },
+                "supersedes": null } }
+
+- A claim maps a **name** to an **identity**. The identity never changes; a name may be re-pointed, and every re-point is another claim with `supersedes` set, so the history of a name is legible.
+- `proof.kind` is one of `repo`, `signed`, `hosted`, `none`. The spec defines the kinds; the registry decides which it accepts. `none` is legal, and a registry that accepts it is stating that it does not verify.
+- A claim is a record: content-addressed, append-only, verifiable offline.
+
+### 15.3 The registry is an ordered claim list
+
+    registry/
+      index.json     { "entries": [ { "name", "identity", "claim", "at", "seq" } ] }
+      chain.json     seq / prev / hash, one per accepted claim
+
+It may live as a file in a repository, as its own repository, or behind a service. The spec defines the entry shape and the ordering rule; it hosts nothing.
+
+### 15.4 Collision and drift
+
+- **First claim wins within a registry.** A second claim on a name is `this_name_taken` unless it supersedes with an accepted proof.
+- **Names are unique per registry, not globally.** A tree may be claimed in a private registry and a public one; a conflict between registries is visible, not resolved by the spec.
+- **Drift is detectable.** A tree whose content root no longer matches its claim is `this_identity_drift`; the claim does not silently follow.
+- **`this` is reserved** for the spec itself, in every registry.
+
+### 15.5 Name syntax
+
+`@scope/name`, lowercase, 2-64 characters, `[a-z0-9._-]`, and no reserved word: a state name, `boot`, `snapshots`, `util`, `main`, `this`.
+
+### 15.6 Refusals
+
+`this_name_invalid`, `this_name_taken`, `this_claim_unproven`, `this_identity_drift`, `this_registry_unreachable`, `this_claim_cycle`.
+
+### 15.7 TBA
+
+Whether a claim may point at a subtree rather than a whole `.this/`. Whether the registry index is signed as a whole. How a registry is discovered - it is a node, so §12 answers it.
 
 ## 16. Secrets (declared, open)
 
@@ -317,7 +370,13 @@ Every refusal is a named code, and a code exists here before it is thrown.
 | `this_fork_point_unknown` | a fork from a hash that is not there |
 | `this_alias_read_only` | a write through a read-only alias |
 | `this_alias_cycle` | an alias points at an alias |
-| `this_secret_in_record` | a record carries a secret |
+| `this_name_invalid` | a claim's name breaks the syntax or takes a reserved word |
+| `this_name_taken` | a second claim on a name without a valid supersede |
+| `this_claim_unproven` | a claim's proof kind is not accepted by the registry |
+| `this_identity_drift` | a tree's content root no longer matches its claim |
+| `this_registry_unreachable` | a declared registry cannot be read |
+| `this_claim_cycle` | a claim supersedes itself through a chain |
+| `this_secret_in_record` | a record carries a value-shaped secret |
 | `this_unsatisfied` | a declared obligation is not met |
 
 ## 18. Non-goals
