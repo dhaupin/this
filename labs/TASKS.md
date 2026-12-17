@@ -1,0 +1,21 @@
+# TASKS - this
+
+The rolling work log. Every session appends; the log is the memory.
+
+## 2026-12-05 - labs set up, and what v0.3.0 is for
+
+The spec has been a container since v0.2.0 and it is a good one: three files that say who, how and what, and a namespace per tool so the landscape's mess lands inside `.this/` instead of at the project root. What it has never had is a way to say what a tree *holds*. A published package, a database, a subscription and a brain are four records, and today each one would grow its own shape.
+
+`labs/prd-this.md` proposes the record layer for v0.3.0: a manifest that declares kinds, records that name a payload without carrying it, one resolver for the edges, and a tombstone because a content-addressed store has no version history to put a deletion in. The reconciliation with v0.2.0 is the part worth reading twice: a **namespace is a producer** and a **tier is an audience**, two axes, both kept, and a v0.2 tree is a valid v0.3 tree with no manifest.
+
+The naming is settled and checked rather than assumed. The directory is `.this/`, the manifest is `.this/this.json`, the packages are `this-core` - free on npm, PyPI, crates.io and GitHub as of today - and the wire verb stays `this.put` because a string is never a keyword. No binding may be named `this`: it is a keyword in half the ecosystem, and `import this` in Python is already taken by a joke.
+
+### Tasks
+
+- [ ] v0.3.0 draft of `SPEC.md`: manifest, record, lifecycle, tombstone, v0.2 compatibility rule
+- [ ] `this.json` schema + `kinds/` schemas, with one fixture that refuses an undeclared kind
+- [ ] describe this repo's own `.this/axolotl/brain.svg` as the first `brain` record, verified by hash
+- [ ] tombstone record shape, with a test that a deleted subject is not silent
+- [ ] `this-core` package: validator and resolver, so adopters do not reimplement the grammar
+- [ ] railyard adoption: `this.put/get/resolve`, and one test that every lane record is describable
+- [ ] decide the five open questions in the PRD (tier/namespace nesting, v0.2 default tier, who writes `local/`, manifest version semantics, public provenance budget)
