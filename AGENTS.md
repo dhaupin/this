@@ -14,7 +14,7 @@
 
 ## The twelve laws
 
-Nothing at the root but states, `snapshots/`, `util/` and the manifest · a state is a claim and the path is the claim · never the payload · provenance required · a capture is immutable · deletion is recorded · nothing blessed references staging · one writer per fact · one resolver · adoption is one-way · a tier is a group, not a scope · the spec does not migrate anyone.
+Nothing at the root but states, `util/` and the manifest · a state is a claim and the path is the claim · never the payload · provenance required · a capture is immutable · deletion is recorded · nothing blessed references staging · one writer per fact · one resolver · adoption is one-way · a tier is a group, not a scope · the spec does not migrate anyone.
 
 ## Do not
 
@@ -36,4 +36,4 @@ Nothing at the root but states, `snapshots/`, `util/` and the manifest · a stat
 
 ## State of the build
 
-W1 (spec freeze) is in progress: §15 registry, §16 secrets and §17 permissions are written; `kinds/` schemas exist; `.this/this.json` declares every kind with a schema. Remaining: the refusal-index lint, then W2 (`this-core`) unblocks everything else.
+W1 (spec freeze) is complete as 3.0.0-rc1: §15 registry, §16 secrets and §17 permissions are written; `kinds/` schemas exist; `.this/this.json` declares every kind with a schema. Remaining: the refusal-index lint, then W2 (`this-core`) unblocks everything else.
