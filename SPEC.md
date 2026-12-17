@@ -7,16 +7,16 @@
 A `.this/` directory is a project's context and its record store in one place. Three files say who, how and what. Namespaces hold each tool's own convention. Tiers say who may read. A manifest declares what kinds of thing the project holds, and records describe them without carrying their bytes.
 
     .this/
-      this.json      the manifest: spec version, kinds, tiers, resolver
-      identity.md    who is involved
-      guidance.md    how to work
-      scope.md       what is in and out
-      keystone/      a namespace: a producer's own convention
-        identity.md    data: flat, readable
-        boot/          artifact: the opaque bundle a tool ships (horcrux, zip, ...)
-      public/        a tier: safe for another project to read
-      private/       a tier: the project's own, in the repository
-      local/         a tier: this machine only, gitignored
+      this.json                          the manifest: spec version, kinds, tiers, resolver
+      public/                            a tier: safe for another project to read
+        <namespace>/                     a producer's own convention
+          *.md                           data: flat, readable
+          boot/                          artifact: the opaque bundle a tool ships
+      private/                           a tier: the project's own, in the repository
+        keystone/
+          identity.md guidance.md scope.md chain.md
+          boot/keystone-p_<password>.svg
+      local/                             a tier: this machine only, gitignored
 
 ## 1. What `.this` is
 
@@ -33,7 +33,7 @@ It exists because the agent landscape is messy. Every tool brings a convention: 
 3. **Provenance is required.** A record that cannot say what produced it is a file, not a record.
 4. **The tier is an audience.** `public` does not mean "on a server"; it means "safe for someone else to read". A record changes audience by being re-declared, never copied quietly.
 5. **One resolver.** Edges between records resolve through one grammar. A second resolver is how a graph becomes a pile.
-6. **A namespace is a producer, a tier is an audience.** Two axes, both kept. They do not nest by default.
+6. **A namespace is a producer, a tier is an audience, and the tier contains the namespace.** Nothing lives at the `.this/` root but the manifest: every file is in `public/`, `private/` or `local/`, so the first question a reader asks is answered by the path.
 7. **Data is readable, artifacts are opaque.** A namespace holds both, and the difference is a directory: flat files are data a human or agent reads, `boot/` is an artifact a tool produced. An artifact needs a record; data does not.
 8. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
 
@@ -85,7 +85,7 @@ Rules:
       "payload": {
         "sha256": "9f2c...",
         "mediaType": "image/svg+xml",
-        "location": "keystone/boot/keystone-p_<password>.svg"
+        "location": "private/keystone/boot/keystone-p_<password>.svg"
       },
       "meta": { "password": "yes", "bytes": 48213 },
       "refs": [ { "rel": "derived-from", "id": "sha256:11ab...:transcript" } ]
@@ -129,13 +129,15 @@ Three tiers, and the tier is the audience:
 | `private/` | yes | the project and anyone it shares the repository with |
 | `local/` | **no** | this machine only |
 
+A tier contains namespaces. `public/keystone/` and `private/keystone/` are two namespaces with one name and two audiences, which is deliberate: the same producer can publish a sanitized brain and keep the engineering one.
+
 `local/` must be gitignored. A record there has no history, which is the point and also the risk: an agent that writes `local/` is writing something nobody will audit.
 
 Moving a record between tiers is a **re-declaration** - re-put under the new tier - never a copy. A copy leaves two records with one identity and no way to say which is real.
 
 ## 9. Namespaces
 
-Any directory under `.this/` that is not a tier and not the manifest is a **namespace**: a producer's own convention, contained.
+A directory inside a tier is a **namespace**: a producer's own convention, contained. Nothing sits at the `.this/` root except `this.json` and the tiers.
 
     .this/keystone/       a vant brain: identity.md, guidance.md, scope.md, chain.md, boot/
     .this/cursorrules/  a tool's rules, in that tool's format
@@ -150,9 +152,9 @@ A namespace holds two kinds of thing, and the difference is a directory, not a f
 | mode | where | what it is | record |
 | --- | --- | --- | --- |
 | **data** | anywhere in the namespace | flat files a human or agent reads and edits - identity, guidance, scope, a transcript, a prompt library | optional |
-| **artifact** | `<namespace>/boot/` | one opaque bundle a tool produced - a horcrux SVG, a zip, a tarball, a database dump | **required** |
+| **artifact** | `<tier>/<namespace>/boot/` | one opaque bundle a tool produced - a horcrux SVG, a zip, a tarball, a database dump | **required** |
 
-`boot/` is one level below the namespace root, the same place vant puts a brain's boot horcrux (`models/public/<brain>/boot/`), so a vant brain and a `.this` namespace agree about where the artifact goes without either learning a new convention.
+`boot/` is one level below the namespace root, which is one below the tier, the same place vant puts a brain's boot horcrux (`models/public/<brain>/boot/`), so a vant brain and a `.this` namespace agree about where the artifact goes without either learning a new convention.
 
 Data needs no record because it is readable: a diff shows what changed, and a human can review it. An artifact is opaque, so its record is the only thing that can say what it is, what produced it, and whether the bytes are still the bytes. That is the whole reason the record layer exists, and it is why L3 requires a record for every artifact and none for data.
 
@@ -191,7 +193,7 @@ Two records about the same subject merge by the **memstruct** contract, not by a
 
 ## 14. Compatibility with 0.2.x
 
-A 0.2 tree has `identity.md`, `guidance.md`, `scope.md` and namespaces, and no manifest. It is a valid **L1** tree under 3.0 with no changes. Adding `this.json` makes it L2; adding a record makes it L3. Nothing in 0.2 is deprecated - the container is the part of the spec that was already right.
+A 0.2 tree has `identity.md`, `guidance.md`, `scope.md` and namespaces at the root, and no manifest. It is a valid **L1** tree under 3.0 with no changes; its root-level namespaces are read as `private` until the tree moves them under a tier, which is a move, not a rewrite. Adding `this.json` makes it L2; adding a record makes it L3. Nothing in 0.2 is deprecated - the container is the part of the spec that was already right.
 
 ## 15. Security
 
@@ -222,7 +224,7 @@ To record an artifact, put it under `<namespace>/boot/`, write its record under 
 
 ## 18. Open questions
 
-1. **Do tiers nest namespaces, or sit beside them?** 3.0 says beside, because a namespace is a tool's business and a tier is the tree's. Nesting is not forbidden, only not assumed.
+1. **Do tiers nest namespaces, or sit beside them?** Settled: tiers nest namespaces. Nothing lives at the root but the manifest, so the path answers the audience question before the reader opens a file. The open part is what a 0.2 tree's root-level namespaces are called when it upgrades - legacy, read as `private`.
 2. **Is a 0.2 tree tierless or `private` by default?** 3.0 says tierless: `private` is a claim the tree never made.
 3. **Who may write `local/`?** Unspecified, and that is a gap worth closing before an agent writes one.
 4. **Is `tombstone` a kind or a flag on a record?** 3.0 says kind, so the schema can be strict.

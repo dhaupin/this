@@ -36,14 +36,15 @@ v0.2.0 has **namespaces** (one directory per tool). The record layer needs **tie
 
 - **a namespace is a producer** - who wrote this, or which tool's convention it follows
 - **a tier is an audience** - public, private, local
+- **the tier contains the namespace** - nothing lives at the root but the manifest, so `.this/public/keystone/boot/` is a path that answers the audience question before a reader opens anything
 
     .this/
-      this.json                 the manifest
-      identity.md guidance.md scope.md
-      axolotl/                  a namespace: a vant brain
-      public/                   tier: safe for another project to read
-      private/                  tier: the tree's own, in the repository
-      local/                    tier: this machine only, gitignored
+      this.json                          the manifest
+      public/keystone/                   tier then namespace: shareable
+      private/keystone/                  tier then namespace: the tree's own
+        identity.md guidance.md scope.md chain.md
+        boot/keystone-p_truearch.svg     the artifact
+      local/                             tier: this machine only, gitignored
 
 A v0.2 tree is a valid v0.3 tree with no manifest and no tiers: everything at the root is `private` by default, and `local/` is ignored when absent. Compatibility is a law here, not a courtesy - the first adopters already have trees.
 
