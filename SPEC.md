@@ -332,13 +332,92 @@ It may live as a file in a repository, as its own repository, or behind a servic
 
 Whether a claim may point at a subtree rather than a whole `.this/`. Whether the registry index is signed as a whole. How a registry is discovered - it is a node, so §12 answers it.
 
-## 16. Secrets (declared, open)
+## 16. Secrets
 
-A record must never carry a secret, and a `boot/` artifact may be encrypted with one. The spec will define the reference shape, not a store: what a record may point at, how a reference resolves, and what an adopter must refuse to write.
+A record may reference a secret. It may never carry one.
 
-Suggestions and models belong here; enforcement belongs to the ops and providers who run the tree. Not yet defined.
+### 16.1 The reference shape
 
-## 17. Refusals
+    "meta": { "secretRef": { "kind": "env",      "ref": "KEYSTONE_PASSWORD",        "fingerprint": "sha256:ab12..." } }
+    "meta": { "secretRef": { "kind": "file",     "ref": "~/.config/this/keystone.key" } }
+    "meta": { "secretRef": { "kind": "provider", "ref": "vault://team/keystone" } }
+
+- Three kinds only: `env`, `file`, `provider`. A provider is an adopter's business; the spec requires only that whoever runs the tree can resolve it.
+- `fingerprint` is optional: a truncated hash of the secret value, so a resolver can prove it resolved the **right** secret without the record holding one. A mismatch is `this_secret_fingerprint_mismatch`.
+- **Resolution happens at use, not at put.** A record is valid whether or not the secret is present; a tree that cannot resolve it refuses the operation, not the record. That is what lets a record travel without its key.
+
+### 16.2 Never a value
+
+A record carrying a value-shaped secret is refused (`this_secret_in_record`). Detection is lint, and the lint has three passes:
+
+1. known prefixes - provider token shapes, PEM headers, `ghp_`, `sk-`, and the rest of the list a validator carries;
+2. entropy - a long high-entropy string in `meta`;
+3. **name shape** - a `meta` key matching `(password|token|secret|key|credential)` must be a `secretRef` object, never a string.
+
+The third pass is the one that catches the honest mistake. The first two will not catch everything, and the spec says so rather than promising a guarantee: a lint is a net, not a wall.
+
+### 16.3 Encrypted artifacts
+
+A `boot/` artifact may be encrypted. Its record carries `meta.encrypted: true` and a `secretRef`; the key never lives inside the artifact. A filename that embeds a password - vant's `keystone-p_<password>.svg` - is a producer's convention for a single-user brain, not a security property, and the spec does not treat it as one.
+
+### 16.4 Suggestions, not enforcement
+
+The spec defines the reference shape and the refusal. It does not resolve secrets, because a spec that resolves secrets is a secret store. Models and suggestions belong to adopters; enforcement belongs to whoever runs the tree.
+
+### 16.5 Refusals
+
+`this_secret_in_record`, `this_secret_unresolved`, `this_secret_fingerprint_mismatch`.
+
+### 16.6 TBA
+
+Whether `secretRef` lives in `meta` or gets its own top-level field. Whether a `provider` kind needs a registered adapter or is just a URI.
+
+## 17. Permissions
+
+Permissions attach to what the tree already declares: nodes, groups and records. Nothing here is a parallel system.
+
+### 17.1 A principal is a node
+
+A principal is a person, an agent or a service, addressed as a node (§12) and identified by a registry identity (§15) or a local name. "Who" is answerable in the same vocabulary as "what".
+
+### 17.2 Roles
+
+    "roles": {
+      "maintainer":  { "may": ["put:private", "promote:staging->private", "claim", "forge"] },
+      "contributor": { "may": ["put:staging"] },
+      "auditor":     { "may": ["verify", "read:private"] } }
+
+### 17.3 Permissions
+
+A permission is `<verb>:<scope>`. Verbs: `put`, `promote`, `claim`, `forge`, `approve`, `escalate`, `verify`, `read`, `delete`. A scope is a state, a namespace, or a taxonomy group - never a free string, so a typo cannot widen a grant.
+
+### 17.4 Grants
+
+A grant is a record binding a principal to a role, with a grantor, a time and an optional expiry. A revocation is another grant record with `revoked: true`. Grants are append-only like everything else: the history of who could do what is the point.
+
+### 17.5 Approvals and escalations
+
+A **promotion** requires an approval record naming the subject, the transition, the approver and the hash of what was approved. A promotion without one is `this_approval_missing`.
+
+An **escalation** is a record with a scope, a reason, an approver and an expiry - how an operator says "this may pass the gate until Friday":
+
+    { "kind": "escalation", "subject": "keystone", "producer": "...", "at": "...",
+      "meta": { "scope": "promote:staging->private", "by": "dhaupin",
+                "reason": "incident 412", "expires": "2026-12-12T00:00:00Z" } }
+
+- An expired escalation is refused **at use** (`this_escalation_expired`), not at creation. A rule that only checks on write is a rule that stops being true quietly.
+- An escalation naming a scope the tree does not declare is `this_escalation_scope`.
+- An escalation is a receipt's subject, so "who let this through, and why" is answerable from the records alone.
+
+### 17.6 Refusals
+
+`this_role_unknown`, `this_permission_denied`, `this_grant_expired`, `this_grant_revoked`, `this_approval_missing`, `this_escalation_expired`, `this_escalation_scope`.
+
+### 17.7 TBA
+
+Whether a principal may hold a role that lets it approve its own promotion. Whether an escalation may be authored by the person it unblocks - the argument against is that it is then a self-serve waiver. Whether roles are declared per namespace or per tree.
+
+## 18. Refusals
 
 Every refusal is a named code, and a code exists here before it is thrown.
 
@@ -377,22 +456,31 @@ Every refusal is a named code, and a code exists here before it is thrown.
 | `this_registry_unreachable` | a declared registry cannot be read |
 | `this_claim_cycle` | a claim supersedes itself through a chain |
 | `this_secret_in_record` | a record carries a value-shaped secret |
+| `this_secret_unresolved` | a secret reference cannot be resolved at use |
+| `this_secret_fingerprint_mismatch` | a resolved secret does not match its fingerprint |
+| `this_role_unknown` | a manifest names a role it does not declare |
+| `this_permission_denied` | a principal lacks the permission for the operation |
+| `this_grant_expired` | a grant's expiry has passed |
+| `this_grant_revoked` | a grant has been revoked |
+| `this_approval_missing` | a promotion with no approval record |
+| `this_escalation_expired` | an escalation's expiry has passed at use |
+| `this_escalation_scope` | an escalation names a scope the tree does not declare |
 | `this_unsatisfied` | a declared obligation is not met |
 
-## 18. Non-goals
+## 19. Non-goals
 
 - Not a package registry, not a server, not a service, not a vendor.
 - Does not define recipes, template syntax, artifact builds, retention policy or a sandbox.
 - Does not police what is inside a namespace.
 - Does not migrate anyone, and keeps no compatibility clause for a prior spec.
 
-## 19. Open questions
+## 20. Open questions
 
-1. **Registry** - names, claims, collision, capture (§15).
-2. **Secrets** - reference shape, resolution, refusal (§16).
-3. **Staging permissions and escalations** - what may promote, who approves, how an escalation is recorded.
-4. **Remote node trust** - how content is sifted and applied without clobbering, and which copy is canonical.
-5. **Dialect ids** - reserved list only, or also a hash or namespace form.
-6. **`~/.this` in a committed manifest** - portability and offline proof.
-7. **Evidence aliases** - the link shape, once the results folder stays out of scope.
-8. **Our own manifest** - this repository's `this.json` must carry schemas for every kind it declares.
+1. **Remote node trust** - how content is sifted and applied without clobbering, and which copy is canonical.
+2. **Dialect ids** - reserved list only, or also a hash or namespace form.
+3. **`~/.this` in a committed manifest** - portability and offline proof.
+4. **Evidence aliases** - the link shape, once the results folder stays out of scope.
+5. **Our own manifest** - this repository's `this.json` must carry schemas for every kind it declares.
+6. **Registry TBA** - subtree claims, signing the index as a whole, discovery through nodes (§15.7).
+7. **Secrets TBA** - `secretRef` placement, provider adapters (§16.6).
+8. **Permissions TBA** - self-approval, escalation authorship, role scope (§17.7).

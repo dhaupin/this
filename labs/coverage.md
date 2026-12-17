@@ -21,8 +21,8 @@ Nothing here is allowed to stay TBA silently: an area with no design is a hole i
 | dialects | SPEC'D | §13 | id form (reserved list vs hash) is OPEN |
 | forges (stamp, clone, move, fork) | SPEC'D | §14 | fork semantics across states is TBA |
 | registry | SPEC'D | §15 | TBA: subtree claims, index signing, discovery |
-| secrets | STUB | `labs/design-circlebacks.md` §2 | fingerprint + resolution-at-use locked; write as §16 |
-| permissions, roles, grants, escalations | STUB | `labs/design-circlebacks.md` §3 | self-approval question is OPEN |
+| secrets | SPEC'D | §16 | TBA: secretRef placement, provider adapters |
+| permissions, roles, grants, escalations | SPEC'D | §17 | TBA: self-approval, escalation authorship, role scope |
 | refusal index | SPEC'D | §17 | reconcile with the codes the stubs add |
 | non-goals, open questions | SPEC'D | §18-19 | - |
 
