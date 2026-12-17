@@ -228,3 +228,25 @@ A validator that only checked edges would be one ridge of three, and a tree can 
 **Why this is good for tresridge too.** `.this` is the consumer tresridge has been missing: a real tree with adversarial cases - aliases, shards, cascade, staging, immutable snapshots - instead of synthetic fixtures. Every edge case this spec invents becomes a test tresridge either handles or must. The two grow together, and neither has to invent a use case for the other.
 
 **The boundary.** tresridge validates edges and identities; it does not validate schemas (that is the dialect engine and the kind's JSON Schema) and it does not own the record. A lint that starts deciding what a record *means* has stopped being a resolver.
+
+## 15. Observed edges in railyard (looked, not solved)
+
+A read-only pass over `dhaupin/railyard` to find where it meets this spec. No solutions proposed here; these are observations with receipts.
+
+1. **`mounts/state.json` declares `"tiers": ["public", "private", "local"]`.** Three, while this spec has four. The router's vocabulary is one tier short, and a `staging` mount has nowhere to go.
+2. **"staging" is already in use as a directory name.** Mount trees are `coreforge-staging/`, `monoforge-staging/`, `tresridge-staging/`. That is a working-tree name, not a tier, and it now collides in prose with `.this/staging/`. Two meanings, one word, no rule.
+3. **`mounts/ledger.json` is a hash-chained append-only ledger** (`seq`, `prev`, `hash`, `action`, `grant`) - the same shape as the receipt chain in §7.1, in a different place and a different format.
+4. **The two chains have different durability.** The ledger is runtime state and gitignored; a `.this` receipt is a committed record. An audit that spans both has to know which is authoritative for what.
+5. **Two refusal families, one door.** railyard throws `railyard_*`; this spec throws `this_*`. An adopter calling one API can receive either, and nothing says how they relate.
+6. **`boot: {}` appears on every mount.** A third use of the word `boot`, after `.this/<namespace>/boot/` and vant's `models/public/<brain>/boot/`.
+7. **railyard drives stamps** (`stamp`, `create`), so it is the process that would produce an `origin` record (§15.1) - which means the one-writer-per-fact rule needs an answer for "the router drove the forge".
+8. **No `.this` surface at all**: no `this.*` verbs, no adapter, no dialect id. The door and the spec have not met.
+9. **`lib/connectors/CONTRACT.md`** is the wire the faces speak; a `.this` adapter would have to declare a dialect (§4.1) and say which conformance level it reads.
+
+## 16. Scope: full enterprise, lowest effort
+
+The ambition is stated plainly so the build plan can be judged against it: this spec is the family's master spec and is meant to be broad enough for the world to use - ISO and other regimes, audits, traces, mesh, travelers, accountability and governance - while staying cheap enough that a rando project adopts it with a symlink.
+
+The tension is the whole design problem, and the resolution already used throughout this spec is the same one: **the spec owns the boundary, the adopter owns the enforcement.** Conformance levels (L1/L2/L3) let a hobby tree stop at a container while an enterprise tree runs receipts, profiles, migrations and forges. Nothing in the spec requires a server, a service or a vendor; everything it asks for is a file, a hash and a refusal.
+
+What that means for the remaining work, without prescribing it: every enterprise concern that arrives has to land as either a record kind, a manifest field, a refusal, or a profile (govstruct) - and if it needs none of those, it does not belong in the spec.

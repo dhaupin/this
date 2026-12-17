@@ -115,3 +115,9 @@ The family operates forges - coreforge stamps a site, monoforge stamps a reposit
 Four operations share one shape - stamp, forge, clone, artifact - and three rules make them safe: idempotent (a second stamp with the same inputs is a no-op, not a second history), merging never clobbering (a stamp into an existing `.this/` merges by memstruct or refuses without `--merge`), and an upgrade is a migration with a new origin record, never a silent rewrite.
 
 Offline verification is the point: origin and recipe carry hashes, so a tree proves its lineage with no forge installed and no network. A forge whose work cannot be verified offline is one nobody can audit, and "what made this, and did it make the same thing twice" is the first question after an incident.
+
+## 2026-12-05 - railyard edges observed, and the enterprise scope stated
+
+A read-only pass over railyard found nine edges, none solved here: its `state.json` declares three tiers against this spec's four; "staging" is already a directory name (`coreforge-staging/`) and now collides in prose with the tier; its hash-chained `mounts/ledger.json` is the same shape as a receipt chain but runtime and gitignored; `boot: {}` on every mount is a third use of the word; railyard throws `railyard_*` where this spec throws `this_*`; railyard is the process that drives stamps, so the one-writer rule needs an answer for "the router drove the forge"; and the door has no `.this` surface at all.
+
+The enterprise scope is now written down as a tension rather than a feature list: ISO regimes, audits, traces, mesh, travelers, accountability and governance, against adoption by a rando project with a symlink. The resolution is the one already used throughout - the spec owns the boundary, the adopter owns the enforcement - and the test for anything new is whether it lands as a record kind, a manifest field, a refusal, or a govstruct profile. If it needs none of those, it does not belong in the spec.
