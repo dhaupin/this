@@ -15,7 +15,7 @@ const manifest = (extra = {}) => JSON.stringify({ spec: '3.0.0',
            tombstone: { purpose: 'a deletion', schema: 'kinds/tombstone.schema.json' } }, ...extra });
 const record = (kind, subject, payloadSha) => JSON.stringify({ id: `sha256:${payloadSha}:${kind}`,
   kind, subject, producer: 'test', at: '2026-12-05T00:00:00Z',
-  payload: { sha256: payloadSha, location: `${subject}.bin` } });
+  payload: { sha256: payloadSha, location: `private/k/${subject}.bin` } });
 
 const clean = mk();
 put(clean, 'this.json', manifest());
