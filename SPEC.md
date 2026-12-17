@@ -1,6 +1,6 @@
 # .this Specification - 3.0
 
-**Status:** 3.0.0-rc1 (2026-12-05) - release candidate · **Rewrite:** from scratch; 0.2 is abandoned, not migrated · **Packages:** `this-core` · **Repository:** `dhaupin/this`
+**Status:** 3.0.0-rc1 (2026-12-05) - release candidate · **Rewrite:** from scratch; 0.2 is abandoned, not migrated · **Packages:** `this-core` · **Repository:** `dhaupin/.this`
 
 ## 0. What this is
 

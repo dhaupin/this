@@ -35,7 +35,7 @@ Adoption costs a symlink or a pointer file, never a refactor (aliases, read-only
 
 | repo | role | owns | does not own |
 | --- | --- | --- | --- |
-| `dhaupin/this` | the spec | the shapes | any implementation |
+| `dhaupin/.this` | the spec | the shapes | any implementation |
 | `this-core` | the package | validator, resolver, the verbs | policy, retention, sandbox |
 | `dhaupin/tresridge` | the judgment | nodes and edges: data, conformance, stability | schemas, meaning |
 | `dhaupin/govstruct` | the framing | taxonomy and scale declarations; the profile a tree enforces | the shapes |

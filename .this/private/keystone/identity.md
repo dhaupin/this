@@ -3,7 +3,7 @@
 ## The project
 - name: .this
 - type: project-context container and record store spec
-- repo: github.com/dhaupin/this
+- repo: github.com/dhaupin/.this
 - spec: 3.0.0
 
 ## Who this brain is

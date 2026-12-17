@@ -15,7 +15,7 @@ Written for a team of agents. Every workstream has an owner repository, a bounda
 
 | repo | role | owns | does not own |
 | --- | --- | --- | --- |
-| `dhaupin/this` | the spec | shapes: tiers, kinds, records, dialects, lifecycle, refusals | any implementation |
+| `dhaupin/.this` | the spec | shapes: tiers, kinds, records, dialects, lifecycle, refusals | any implementation |
 | `this-core` | the package | validator, resolver wiring, the `this` CLI verbs | policy, retention, sandbox |
 | `dhaupin/tresridge` | the judgment | three ridges: data, conformance, stability | schemas, record meaning, spec text |
 | `dhaupin/govstruct` | the framing | how a tree declares and enforces its own schema profile; doctor output | the schemas themselves |
@@ -42,14 +42,14 @@ Two laws about the cast. **One writer per fact**: vant writes the horcrux record
 
 ## 3. Workstreams
 
-### W1 - SPEC 3.0.0 freeze (`dhaupin/this`)
+### W1 - SPEC 3.0.0 freeze (`dhaupin/.this`)
 
 - **Goal:** the spec stops moving so the others can build against it.
 - **Work:** `migrations/0001-root-namespaces-to-tiers.md`; a refusal index (every `this_*` code with the sentence that defines it); the `kinds/` schemas for `brain`, `snapshot`, `receipt`, `tombstone`; `AGENTS.md` at the root for agents.
 - **Exit:** every refusal in the spec appears in the index, and every index entry appears in the spec. No orphans in either direction.
 - **Refusals:** none new. This workstream may not invent codes.
 
-### W2 - `this-core` (`dhaupin/this-core`)
+### W2 - `this-core` (`dhaupin/.this-core`)
 
 - **Goal:** an adopter can validate a tree without writing a validator.
 - **Work:** manifest parse; record put/get with content addressing; `verify` (hash + schema); the CLI verbs `this.put`, `this.get`, `this.resolve`, `this.verify`, `this.lint`.
@@ -98,7 +98,7 @@ Two laws about the cast. **One writer per fact**: vant writes the horcrux record
 - **Exit:** a lane run leaves a record that `this-core` verifies, and a tampered record is reported stale by doctor.
 - **Boundary:** railyard routes; it does not own the grammar and does not re-implement verification.
 
-### W9 - forges (`dhaupin/this` spec + each forge)
+### W9 - forges (`dhaupin/.this` spec + each forge)
 
 - **Goal:** a stamped tree can say what made it and prove it.
 - **Work:** `origin` and `recipe` records; `forges` in the manifest; the four operations and their refusals; offline verification of an origin record.
@@ -154,7 +154,7 @@ Neither blocks W1, W2, W3, W4, W6, W7, W8, or the read half of W5.
 
 | # | workstream | owner | exit |
 | --- | --- | --- | --- |
-| W1 | SPEC 3.0.0 freeze: refusal index reconciled, `kinds/` schemas, root `AGENTS.md` | `dhaupin/this` | every refusal in the spec is in the index and vice versa |
+| W1 | SPEC 3.0.0 freeze: refusal index reconciled, `kinds/` schemas, root `AGENTS.md` | `dhaupin/.this` | every refusal in the spec is in the index and vice versa |
 | W2 | `this-core`: manifest, put/resolve/verify, the verbs | `this-core` | a drifted payload fails `this_stale`; a write to `staging/main` fails `this_branch_write_main` |
 | W3 | tresridge: nodes and edges across three ridges | `tresridge` | one ridge failing cannot report the others as pass |
 | W4 | govstruct: taxonomy and scale profiles | `govstruct` | a profile forbidding `public/` is enforced; a loosening profile is refused at load |
