@@ -201,7 +201,17 @@ Six decisions, taken with the intent that this spec is infrastructure rather tha
 
 ## 14. tresridge as the sanity frame
 
-`tresridge` is the family's relation standard: one edge grammar, one resolver. The `refs` grammar in this spec (§11) is an instance of it - `{ rel, id }` is a `.tres` edge with a name - so the resolver belongs to tresridge, not to `.this`. That is the same division as everywhere else in this spec: the spec defines the shape, the primitive implements it.
+`tresridge` is the family's relation standard, and the name is the point: **three ridges - data, conformance, stability.** It is not a parser for one game engine's `.tres` files and not a lint for one format; the `.tres` relation grammar is one facet of a standard that has to hold all three ridges at once.
+
+That mapping is why it fits `.this` so well:
+
+| ridge | what it means | what it is in this spec |
+| --- | --- | --- |
+| **data** | the shape of an edge | `refs`, ids, payload hashes |
+| **conformance** | whether a tree obeys what it declares | the manifest, dialects, tiers, kinds |
+| **stability** | whether the answer holds across versions and stores | migrations, tombstones, immutable snapshots, shards |
+
+A validator that only checked edges would be one ridge of three, and a tree can be wrong in the other two - it can declare a dialect it does not satisfy, or migrate and leave a snapshot pointing at bytes that moved. `.this` needs all three, which is why the resolver belongs to tresridge rather than to a lint script written here. The `refs` grammar in this spec (§11) is an instance of it - `{ rel, id }` is a `.tres` edge with a name - so the resolver belongs to tresridge, not to `.this`. That is the same division as everywhere else in this spec: the spec defines the shape, the primitive implements it.
 
 **What a CI frame would check.** A `tresridge lint .this/` is the natural home for every refusal this spec has written down, because they are all edges or identities:
 
