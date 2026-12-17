@@ -137,3 +137,19 @@ Eight more are shapes that cannot be implemented as written: the `.this-alias` p
 Five are decisions to make before 3.0 ships: alias adoption versus L1, who applies a migration, whether cascade and sharding are part of the `refs` resolver, which staging obligations are checkable versus declared, and the refusal index that does not exist yet.
 
 Recorded in `labs/review-3.0.md` with the reasoning for each and no fixes - the point was to find the holes before the lock, not to patch them in the same pass.
+
+## 2026-12-05 - v3 direction: states, not tiers
+
+Decisions taken on the review, before the 3.0 lock. These change the spec's vocabulary, not just its text.
+
+**Tiers are dropped.** The four root directories are **states**: `public/`, `private/`, `local/`, `staging/`. The format is `.this/<state>/<...>/<boot>/`. Ops and providers organize their own tiers *inside* a state, and that is not the spec's business. Everything the spec said about tiers - the `tiers` list in the manifest, the nesting rules, "the tier is an audience", the tier/path law - comes out and is replaced by the four states as fixed vocabulary.
+
+**Nothing lives at `.this/` root except states, `util`, and the manifest.** The three context files (`identity.md`, `guidance.md`, `scope.md`) move under a state. L1 has to be redefined accordingly, and 0.2 trees get a migration.
+
+**Tombstones and receipts stay, and get a home.** ISO and other regimes need traceability, so deletion and audit cannot be implied. A `/completed` or `/audit` location will be defined if the states alone are not enough to hold them.
+
+**Operations are all supported:** clone (copy), stamp (reorient), and move or ownership change. The review's contradiction between "re-stamp adds a new origin" and "clone refuses when an origin exists" is resolved by having three distinct operations rather than one overloaded one.
+
+**Also on the list:** law numbering repaired, law 6 refreshed for four states, `local/` given an entry rule into the ladder, and staging added alongside it.
+
+**Circling back later, explicitly:** the `.this-alias` pointer path, `~/.this` inside a committed manifest, the trust and canonical model for remote shards and how content is sifted and applied without clobbering, the full secrets spec, dialect ids (hash or reserved list), and our own `this.json` schemas.
