@@ -10,6 +10,8 @@ It exists because every tool brings its own convention: `.cursorrules`, `.cliner
 
 `.this` is four things at once. A **lens**: it describes a tree without moving it, so adoption costs a symlink rather than a refactor. A **sanity check**: a record whose bytes drifted is stale and says so. An **interop surface**: any tool can read a state and a namespace without knowing which tool wrote them. And a **place for whatever** a project keeps, for any kind of project - a repository, a dataset, a game mod, a brain.
 
+**Conformance is one sentence.** A tree is conformant when a doctor reports zero refusals for it. There is no ladder, no partial credit and no compatibility shim: a tree satisfies the spec or it does not, and the doctor's output is the whole verdict.
+
 This is a **release candidate**. The shapes are frozen for implementers: every remaining TBA is additive, and can add a field, a code or a section, but cannot change a shape that exists here. Anything that would is 3.1.
 
 3.0 defines the folder, the shapes, and the rules. It does not run anything, host anything, or enforce anything. **The rules are the product**: the spec ships the rules and the lint expectations that make them checkable, and an adopter that does not enforce them is not an adopter.
@@ -23,9 +25,8 @@ This is a **release candidate**. The shapes are frozen for implementers: every r
       private/         a state
       local/           a state, never committed
       staging/         a state, explicitly disposable
-      snapshots/       history: immutable captures
 
-Nothing else lives at the root. A state contains namespaces; a namespace contains data, an optional `boot/`, and optionally its own `snapshots/`.
+Nothing else lives at the root. A state contains namespaces; a namespace contains data, an optional `boot/`, and optionally its own `snapshots/`. History is a namespace's, not the tree's: there is no tree-level `snapshots/`, because a capture belongs to the thing it captured.
 
     .this/private/keystone/
       identity.md guidance.md scope.md chain.md     data: flat, readable
@@ -35,7 +36,7 @@ Nothing else lives at the root. A state contains namespaces; a namespace contain
 
 ## 2. Rules
 
-1. **Nothing at the root but states, `snapshots/`, `util/` and the manifest.**
+1. **Nothing at the root but states, `util/` and the manifest.**
 2. **A state is a claim about audience or readiness, and the path is the claim.** `public` means safe for a stranger to read; `staging` means not yet blessed.
 3. **Never the payload.** A record names an artifact and proves it with a hash; the bytes stay where they were made.
 4. **Provenance is required.** A record that cannot say what produced it is a file, not a record.
@@ -84,7 +85,7 @@ An obligation a tree declares and does not meet is `this_unsatisfied`. The spec 
 | **state** | where content stands | `public/`, `private/`, `local/`, `staging/` |
 | **namespace** | who produced it | `private/keystone/`, `public/cursorrules/` |
 | **boot** | an artifact that runs something | `keystone/boot/keystone-p_x.svg` |
-| **snapshots** | history | `snapshots/<id>/snapshot.json` |
+| **snapshots** | history | `private/keystone/snapshots/<id>/snapshot.json` |
 | **records** | what the tree holds | a release, a brain, a subscription, a receipt |
 
 Five, not more. A new need either fits one of these or it is not this spec's business.
@@ -95,7 +96,7 @@ Five, not more. A new need either fits one of these or it is not this spec's bus
 
     {
       "spec": "3.0.0",
-      "states": ["public", "private", "local", "staging"],
+      "states": ["public", "staging", "private", "local"],
       "kinds": {
         "brain":   { "purpose": "an encrypted agent brain", "schema": "kinds/brain.schema.json" },
         "release": { "purpose": "a published artifact",     "schema": "kinds/release.schema.json" }

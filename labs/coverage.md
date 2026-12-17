@@ -8,7 +8,7 @@ Nothing here is allowed to stay TBA silently: an area with no design is a hole i
 
 | area | status | where | next action |
 | --- | --- | --- | --- |
-| states (4) | SPEC'D | §3 | - |
+| states (4) | SPEC'D | §3 | conformant = zero refusals (§0) |
 | namespaces | SPEC'D | §1, §4 | - |
 | boot (runs something) | SPEC'D | §4 | - |
 | snapshots | SPEC'D | §10 | - |
@@ -23,7 +23,7 @@ Nothing here is allowed to stay TBA silently: an area with no design is a hole i
 | registry | SPEC'D | §15 | TBA: subtree claims, index signing, discovery |
 | secrets | SPEC'D | §16 | TBA: secretRef placement, provider adapters |
 | permissions, roles, grants, escalations | SPEC'D | §17 | TBA: self-approval, escalation authorship, role scope |
-| refusal index | SPEC'D | §17 | reconcile with the codes the stubs add |
+| refusal index | SPEC'D | §18 | 43 indexed, 43 referenced, guard green |
 | non-goals, open questions | SPEC'D | §18-19 | - |
 
 ## The colleagues
