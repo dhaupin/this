@@ -1,6 +1,11 @@
 {
   "spec": "3.0.0",
-  "tiers": ["public", "private", "local"],
+  "tiers": [
+    "public",
+    "staging",
+    "private",
+    "local"
+  ],
   "resolver": "refs",
   "kinds": {
     "brain": {

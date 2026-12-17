@@ -103,7 +103,7 @@ No binding, package, module or import may be named `this`: it is a keyword in Ja
 - **memstruct** - the merge contract: two records about the same subject merge by memstruct's contract, so a merge rule exists once.
 - **govstruct** - the compliance surface: a tree's `.this/` is validated by the family's existing doctor, not by a second one.
 
-## 8.5 Proposal: a fourth tier, `staging`
+## 8.5 Decision: a fourth tier, `staging`
 
 The family has been doing `<namespace>/<tier>` for a while, and `local/` was added to packstruct and vant for developer separation. The question is whether `staging/` earns a place beside public, private and local.
 
@@ -119,7 +119,7 @@ All three answer **audience**. `staging` would answer **readiness**. That is the
 
 **The case against.** A fourth tier makes the axis mixed, and mixed axes are how a spec grows a second vocabulary for the same question. `private/` already tolerates work in progress; `staging/` risks becoming a second `private` with a different name.
 
-**Recommendation: add it, with three rules that make the mixed axis honest.**
+**Decision: added, with three rules that make the mixed axis honest.** The tier now ships in `SPEC.md` section 8, and the promotion ladder is `local -> staging -> private -> public`.
 
 1. `staging/` is committed and readable by collaborators. It is shared, not local.
 2. `staging/` is ephemeral: anything in it may be replaced without a tombstone. `private/` and `public/` have a history contract; staging does not. That is the whole difference, and it is a difference worth a directory.
@@ -127,7 +127,7 @@ All three answer **audience**. `staging` would answer **readiness**. That is the
 
 Promotion is the existing law: re-declare into the target tier, then delete the staging copy - no tombstone, per rule 2.
 
-**Cost, stated plainly.** A tier is a dialect. packstruct and vant have to add it in lockstep or the family ends up with three spellings of one idea, which is worse than the three tiers we have. This spec should write the rule, not lead alone: packstruct adds the root, vant adds the boot target, railyard's `state.json` learns the tier, and then this repo adopts it. Doing it in any other order produces a spec that no tree can follow.
+**Cost, stated plainly.** A tier is a dialect. Only vant and packstruct need to carry it - the rest of the family inherits it through their rigging - but those two have to move in lockstep or the family ends up with three spellings of one idea, which is worse than the three tiers we have. This spec should write the rule, not lead alone: packstruct adds the root, vant adds the boot target, railyard's `state.json` learns the tier, and then this repo adopts it. Doing it in any other order produces a spec that no tree can follow.
 
 **Open part.** Is staging per-namespace or tree-wide? The nesting law says tree-wide with namespaces inside: `.this/staging/<namespace>/boot/`. That keeps the path reading the same way at every tier.
 

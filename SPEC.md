@@ -12,6 +12,8 @@ A `.this/` directory is a project's context and its record store in one place. T
         <namespace>/                     a producer's own convention
           *.md                           data: flat, readable
           boot/                          artifact: the opaque bundle a tool ships
+      staging/                           a tier: shared, visible, explicitly disposable
+        <namespace>/boot/                a candidate awaiting promotion
       private/                           a tier: the project's own, in the repository
         keystone/
           identity.md guidance.md scope.md chain.md
@@ -33,6 +35,7 @@ It exists because the agent landscape is messy. Every tool brings a convention: 
 3. **Provenance is required.** A record that cannot say what produced it is a file, not a record.
 4. **The tier is an audience.** `public` does not mean "on a server"; it means "safe for someone else to read". A record changes audience by being re-declared, never copied quietly.
 5. **One resolver.** Edges between records resolve through one grammar. A second resolver is how a graph becomes a pile.
+5a. **Nothing blessed may depend on the landing pond.** A `public/` or `private/` record whose `refs` point into `staging/` is refused (`this_ref_staging`). A published artifact must not rest on something disposable.
 6. **A namespace is a producer, a tier is an audience, and the tier contains the namespace.** Nothing lives at the `.this/` root but the manifest: every file is in `public/`, `private/` or `local/`, so the first question a reader asks is answered by the path.
 7. **Data is readable, artifacts are opaque.** A namespace holds both, and the difference is a directory: flat files are data a human or agent reads, `boot/` is an artifact a tool produced. An artifact needs a record; data does not.
 8. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
@@ -55,7 +58,7 @@ Most trees should sit at L1 or L2 for a long time. L3 is for trees with artifact
 
     {
       "spec": "3.0.0",
-      "tiers": ["public", "private", "local"],
+      "tiers": ["public", "staging", "private", "local"],
       "resolver": "refs",
       "kinds": {
         "brain": {
@@ -71,7 +74,7 @@ Rules:
 - `spec` is the grammar version this tree follows, not the tree's own version.
 - `kinds` declares what the tree may hold. **An undeclared kind is refused.**
 - A kind without a `purpose` is refused: a kind nobody can explain is a folder.
-- `tiers` may be omitted, in which case the default three apply.
+- `tiers` may be omitted, in which case the default four apply: `public`, `staging`, `private`, `local`.
 - `resolver` names the edge grammar. `refs` is the only one in 3.0.
 
 ## 5. The record
@@ -121,13 +124,20 @@ A tool that writes a record without verifying it has written a claim, not a reco
 
 ## 8. Tiers
 
-Three tiers, and the tier is the audience:
+Four tiers. Three answer **audience**; `staging/` answers **readiness**, and that is deliberate rather than an oversight:
 
-| tier | committed | who may read it |
-| --- | --- | --- |
-| `public/` | yes | another project, a published artifact, a stranger |
-| `private/` | yes | the project and anyone it shares the repository with |
-| `local/` | **no** | this machine only |
+| tier | committed | answers | who may read it |
+| --- | --- | --- | --- |
+| `public/` | yes | audience | another project, a published artifact, a stranger |
+| `staging/` | yes | **readiness** | collaborators and runners; nothing here is blessed |
+| `private/` | yes | audience | the project and anyone it shares the repository with |
+| `local/` | **no** | audience | this machine only |
+
+The promotion ladder runs `local -> staging -> private -> public`. Each step is a re-declaration, never a copy.
+
+**`staging/` is a landing pond, not a shelf.** It is the middle the other three cannot express: work that must be shared and visible but is explicitly disposable - a candidate bundle awaiting promotion, a brain mid-edit a collaborator needs to see, a CI artifact that must not be blessed. Without it that work either pollutes `private`, where every change owes a record and a tombstone, or hides in `local`, where nobody can see it and nothing is audited.
+
+**`staging/` is ephemeral: no tombstone is owed.** `public/` and `private/` have a history contract; staging does not. That is the whole difference, and it is why the tier is worth a directory rather than a convention.
 
 A tier contains namespaces. `public/keystone/` and `private/keystone/` are two namespaces with one name and two audiences, which is deliberate: the same producer can publish a sanitized brain and keep the engineering one.
 
@@ -170,6 +180,8 @@ A content-addressed store has no version history, so deletion cannot be a new ve
 ## 11. Resolution
 
 `refs` is the 3.0 grammar: a directed edge with a relation name and a target id. Resolution is local first - the record is in this tree - and then by `location` if the payload is elsewhere. A resolver must report an unresolved edge as unresolved rather than dropping it.
+
+A reference from a blessed tier into `staging/` is refused: `this_ref_staging`. Staging may reference anything; nothing may reference staging.
 
 An edge is not ownership. `derived-from`, `supersedes`, `attached-to` and `cites` are relations, not containment; the spec defines no containment.
 
@@ -224,8 +236,9 @@ To record an artifact, put it under `<namespace>/boot/`, write its record under 
 
 ## 18. Open questions
 
-1. **Do tiers nest namespaces, or sit beside them?** Settled: tiers nest namespaces. Nothing lives at the root but the manifest, so the path answers the audience question before the reader opens a file. The open part is what a 0.2 tree's root-level namespaces are called when it upgrades - legacy, read as `private`.
-2. **Is a 0.2 tree tierless or `private` by default?** 3.0 says tierless: `private` is a claim the tree never made.
-3. **Who may write `local/`?** Unspecified, and that is a gap worth closing before an agent writes one.
-4. **Is `tombstone` a kind or a flag on a record?** 3.0 says kind, so the schema can be strict.
-5. **What is the smallest useful `kinds/` schema dialect?** 3.0 assumes JSON Schema; a tree with no validator may not agree.
+1. **Is `staging/` a tier or a state?** Settled: a tier, with the mixed axis named. It is the only tier that answers readiness, it owes no tombstone, and nothing blessed may reference it.
+2. **Do tiers nest namespaces, or sit beside them?** Settled: tiers nest namespaces. Nothing lives at the root but the manifest, so the path answers the audience question before the reader opens a file. The open part is what a 0.2 tree's root-level namespaces are called when it upgrades - legacy, read as `private`.
+3. **Is a 0.2 tree tierless or `private` by default?** 3.0 says tierless: `private` is a claim the tree never made.
+4. **Who may write `local/`?** Unspecified, and that is a gap worth closing before an agent writes one.
+5. **Is `tombstone` a kind or a flag on a record?** 3.0 says kind, so the schema can be strict.
+6. **What is the smallest useful `kinds/` schema dialect?** 3.0 assumes JSON Schema; a tree with no validator may not agree.

@@ -18,6 +18,17 @@ The naming is settled and checked rather than assumed. The directory is `.this/`
 - [ ] tombstone record shape, with a test that a deleted subject is not silent
 - [ ] `this-core` package: validator and resolver, so adopters do not reimplement the grammar
 - [ ] railyard adoption: `this.put/get/resolve`, and one test that every lane record is describable
-- [ ] decide the staging tier family-wide: this spec writes the rule, packstruct adds the root, vant adds the boot target, railyard learns it in `state.json`
+- [x] this spec writes the staging rule (SPEC 3.0 section 8, ladder `local -> staging -> private -> public`)
+- [ ] packstruct adds the `staging` root
+- [ ] vant adds the `staging` boot target
+- [ ] railyard learns the tier in `state.json`
 - [ ] `this_ref_staging` refusal: a published record may not point into `staging/`, with a fixture that tries
 - [ ] decide the five open questions in the PRD (tier/namespace nesting, v0.2 default tier, who writes `local/`, manifest version semantics, public provenance budget)
+
+## 2026-12-05 - staging is a tier, not a convention
+
+Confirmed: the family rigging has a gap between `private` (every change owes a record and a tombstone) and `local` (nobody can see it and nothing is audited). `staging/` fills it: committed, shared, visible, and explicitly disposable, with no tombstone owed because it has no history contract.
+
+One rule pays for the tier: nothing blessed may reference the landing pond. A `public/` or `private/` record whose `refs` point into `staging/` is refused (`this_ref_staging`), so "temporarily staged" cannot become a permanent invisible dependency.
+
+Only vant and packstruct need to carry the dialect; everything else inherits it through their rigging. Order: this writes the rule, packstruct adds the root, vant adds the boot target, railyard learns the tier in `state.json`.
