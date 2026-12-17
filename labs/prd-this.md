@@ -159,3 +159,24 @@ Promotion is the existing law: re-declare into the target tier, then delete the 
 2. **The first record**: this repository's own `.this/axolotl/brain.svg` described as a `brain` record, verified by hash. If the spec cannot describe its own first adopter, it cannot describe anyone's.
 3. **`this-core`**: the validator and resolver as a package, so adopters do not reimplement the grammar.
 4. **railyard adoption**: `this.put/get/resolve`, and one test that every lane record is describable as a record.
+
+## 12. Cross-dialect gaps: this, vant, packstruct
+
+These are the places where three specs can disagree, found by writing 3.0 rather than by imagining it. Each is a decision someone will make by accident if it is not made on purpose.
+
+| # | gap | who owns the fix | what goes wrong today |
+| --- | --- | --- | --- |
+| 1 | **Where does a brain live?** vant keeps `models/public/<brain>/boot/`; this says `.this/<tier>/<namespace>/boot/`. | vant, with this | Two sources of truth for one artifact; a tool reads one and writes the other |
+| 2 | **One glossary for the tier names.** `public`, `staging`, `private`, `local` must mean the same thing in every dialect. | packstruct | Three spellings of "audience" and nobody sure `local` is uncommitted everywhere |
+| 3 | **Reserved subdirectory names.** `boot/` and `snapshots/` are now family words. | packstruct | A tree invents `artifacts/` and the family has four names for one idea |
+| 4 | **Version handshake.** this 3.0, packstruct, vant - nothing negotiates. | this + packstruct | A tree at this 3.0 with a vant that predates `staging/` silently writes nowhere |
+| 5 | **Who writes the record?** vant's horcrux carries its own metadata inside the SVG; this wants `snapshot.json`. | vant | Double bookkeeping, and the two disagree after one edit |
+| 6 | **The password in the filename.** `keystone-p_truearch.svg` puts the key in a path that appears in listings, logs and shell history. | vant | A convention that reads as a secret store and is not one |
+| 7 | **`put --if-match` in vant's writes.** CAS is specified here and not there. | vant | Two collaborators clobber each other in the one directory that promised not to |
+| 8 | **Migration.** 0.2 trees have root namespaces; 3.0 wants them under a tier. | this (`this migrate`) | Every adopter hand-moves files, and one of them loses a brain |
+| 9 | **Promotion receipts.** Who promoted what, when, from which branch. | this + railyard | "It is in private now" with no record of who put it there |
+| 10 | **A pack that ships a `.this/`.** Stamping a pack into a tree that already has one. | packstruct + memstruct | A stamp clobbers an adopter's context, which is the one thing that must never be clobbered |
+
+Gap 6 is the one I would fix first. A password in a filename is a convention, not a secret store, and the spec currently blesses the path without saying so. The fix is a sentence in `boot/`'s rules - the filename is a convenience for a single-user brain, and anything shared uses a secret reference - plus vant's own note that the same convention is not authentication.
+
+Gap 1 is the largest. Two layouts for one artifact is the kind of split that survives for years because each side is internally consistent. The cheapest resolution: vant reads `.this/` when it exists and falls back to `models/` when it does not, with `.this/` winning on conflict and a doctor reporting the disagreement rather than silently preferring one.

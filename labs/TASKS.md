@@ -69,3 +69,9 @@ The condition that would reverse the decision is an audience difference, not a w
 Backups, captures, exports, dumps and pre-migration states needed a home. They did not get a fifth root: a snapshot lives beside the live artifact at the same depth - `.this/<tier>/<namespace>/snapshots/<id>/` - because it is the same audience and the same producer, one point in time earlier. A root would have broken the law that the path answers the audience question first, and made a snapshot's tier something to remember instead of something to read.
 
 A snapshot is immutable, its id is `YYYY-MM-DDTHH-MMZ-<sha256[:12]>`, and a colocated `snapshot.json` records what it captured, so a directory can be archived or handed on without a lookup table. Retention is the adopter's business - the spec requires that a capture is immutable and verifiable, not how many to keep.
+
+## 2026-12-05 - the cross-dialect gaps
+
+Wrote down the ten places this, vant and packstruct can disagree, each with an owner. The two that matter most: gap 1, where a brain lives (vant's `models/public/<brain>/boot/` versus `.this/<tier>/<namespace>/boot/`) - two layouts for one artifact is the split that survives for years because each side is internally consistent; and gap 6, the password in the horcrux filename, which the spec now blesses as a path without saying it is a convention and not a secret store.
+
+The rest are a shared glossary (tier names, reserved subdirectory names), a version handshake, one writer for the record, CAS in vant's writes, a migration path for 0.2 trees, promotion receipts, and what happens when a pack ships a `.this/` into a tree that already has one.
