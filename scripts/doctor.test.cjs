@@ -49,13 +49,13 @@ const aliasOk = mk();
 put(aliasOk, 'this.json', manifest());
 put(aliasOk, 'kinds/brain.schema.json', '{}'); put(aliasOk, 'kinds/tombstone.schema.json', '{}');
 put(aliasOk, 'models/keystone/identity.md', '# brain');
-put(aliasOk, 'private/keystone.this-alias', JSON.stringify({ target: '../../models/keystone', mode: 'read-only' }));
+put(aliasOk, 'private/keystone.this-alias', JSON.stringify({ target: '../models/keystone', mode: 'read-only' }));
 assert.strictEqual(run(aliasOk), 0, 'a resolving read-only alias must pass');
 
 const aliasMissing = mk();
 put(aliasMissing, 'this.json', manifest());
 put(aliasMissing, 'kinds/brain.schema.json', '{}'); put(aliasMissing, 'kinds/tombstone.schema.json', '{}');
-put(aliasMissing, 'private/keystone.this-alias', JSON.stringify({ target: '../../models/nope' }));
+put(aliasMissing, 'private/keystone.this-alias', JSON.stringify({ target: '../models/nope' }));
 assert.strictEqual(run(aliasMissing), 1, 'an alias to a missing target must fail');
 
 const aliasChain = mk();
@@ -63,7 +63,7 @@ put(aliasChain, 'this.json', manifest());
 put(aliasChain, 'kinds/brain.schema.json', '{}'); put(aliasChain, 'kinds/tombstone.schema.json', '{}');
 put(aliasChain, 'models/keystone/identity.md', '# brain');
 put(aliasChain, 'models/other.this-alias', JSON.stringify({ target: './keystone' }));
-put(aliasChain, 'private/keystone.this-alias', JSON.stringify({ target: '../../models/other.this-alias' }));
+put(aliasChain, 'private/keystone.this-alias', JSON.stringify({ target: '../models/other.this-alias' }));
 assert.strictEqual(run(aliasChain), 1, 'an alias to an alias must fail');
 
 for (const d of [clean, stale, undeclared, missingSchema, aliasOk, aliasMissing, aliasChain]) fs.rmSync(d, { recursive: true, force: true });
