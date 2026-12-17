@@ -1,0 +1,14 @@
+{
+  "spec": "3.0.0",
+  "tiers": ["public", "private", "local"],
+  "resolver": "refs",
+  "kinds": {
+    "brain": {
+      "purpose": "an encrypted agent brain",
+      "mediaType": "image/svg+xml"
+    },
+    "tombstone": {
+      "purpose": "a deleted subject, recorded rather than implied"
+    }
+  }
+}

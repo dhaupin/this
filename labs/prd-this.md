@@ -16,11 +16,11 @@
 
 This repository is its own first adopter: `.this/axolotl/` holds a v0.2.0 horcrux. The philosophy in `SPEC.md` is the part that must not change - the landscape is messy, and `.this/` contains the mess rather than pretending it will converge.
 
-## 2. What v0.3.0 has to add
+## 2. What 3.0 has to add
 
 The container answers "where does context live". It does not answer "what does this project *hold*". A tree with a published package, a database, a subscription and a brain has four records and no shared way to describe any of them, so each one grows its own shape and each shape grows its own quirks.
 
-v0.3.0 adds a **record layer** to the container: a manifest that declares what kinds of thing a tree holds, records that describe them without carrying their bytes, one resolver for the edges between them, and a place for deletion to be recorded. The container keeps its job; the record layer is the second job.
+3.0 adds a **record layer** to the container: a manifest that declares what kinds of thing a tree holds, records that describe them without carrying their bytes, one resolver for the edges between them, and a place for deletion to be recorded. The container keeps its job; the record layer is the second job.
 
 Why now: railyard is building lanes for publish, data, money and memory (`dhaupin/railyard`, `labs/prd-platform-lanes.md` section 10), and every lane was about to invent its own receipt. The horcrux is the first real record - an encrypted brain with a producer, a time and a payload - and it already lives in a `.this/` folder with no way to say so.
 
@@ -45,7 +45,7 @@ A v0.2 tree is a valid v0.3 tree with no manifest and no tiers: everything at th
 
 `.this/this.json` declares what the tree holds and how the grammar is resolved:
 
-    { "spec": "0.3.0",
+    { "spec": "3.0",
       "kinds": { "brain": { "schema": "kinds/brain.schema.json", "purpose": "an encrypted agent brain" },
                  "release": { ... }, "database": { ... }, "subscription": { ... } },
       "resolver": "refs", "tiers": ["public", "private", "local"] }
@@ -101,7 +101,7 @@ No binding, package, module or import may be named `this`: it is a keyword in Ja
 1. **Do tiers nest namespaces, or sit beside them?** The sketch above has both at the root. Nesting (`private/axolotl/`) makes the audience structural; sitting beside makes the producer structural. Leaning beside, because a namespace is a tool's business and a tier is the tree's.
 2. **Is a v0.2 tree `private` by default, or tierless?** Tierless is honest and cheaper; `private` is a claim the tree never made.
 3. **Who may write `local/`?** It is gitignored, so a record there has no history. Worth a rule before an agent writes one.
-4. **Does the manifest belong in the spec version or the tree's version?** `"spec": "0.3.0"` is the grammar; the tree's own version is its business.
+4. **Does the manifest belong in the spec version or the tree's version?** `"spec": "3.0"` is the grammar; the tree's own version is its business.
 5. **What is a `public` record's provenance budget?** A producer name can leak more than the payload it describes.
 
 ## 10. Non-goals
@@ -112,7 +112,7 @@ No binding, package, module or import may be named `this`: it is a keyword in Ja
 
 ## 11. Sequence
 
-1. **v0.3.0 draft**: manifest, record, lifecycle, tombstone, and the compatibility rule for v0.2 trees.
+1. **3.0 draft**: manifest, record, lifecycle, tombstone, and the compatibility rule for v0.2 trees.
 2. **The first record**: this repository's own `.this/axolotl/brain.svg` described as a `brain` record, verified by hash. If the spec cannot describe its own first adopter, it cannot describe anyone's.
 3. **`this-core`**: the validator and resolver as a package, so adopters do not reimplement the grammar.
 4. **railyard adoption**: `this.put/get/resolve`, and one test that every lane record is describable as a record.

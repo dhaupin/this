@@ -1,473 +1,213 @@
-# .this Specification
-
-**Version**: 0.2.0 (Draft)
-
-## Overview
-
-`.this` is a **universal project-context container** for AI agents and humans.
-
-It provides a standardized place for:
-- WHO is involved (humans, agents)
-- HOW to work together
-- WHAT is in scope / out of scope
-- WHERE to chain-load other contexts
-- **ANY tool/agent/runtime specific files**
-
-## Quick Start
-
-```bash
-mkdir .this
-echo "# Project Identity" > .this/identity.md
-echo "# How to work" > .this/guidance.md
-echo "# What's in scope" > .this/scope.md
-```
-
-That's it. 3 files = working `.this`.
-
-## The Philosophy: Contain the Chaos
-
-The agent landscape is messy. Every tool has its own conventions:
-- `.cursorrules`, `.cursor/rules/`
-- `.clinerules`, `.clinerules/`
-- `.windsurfrules`
-- `CLAUDE.md`, `AGENTS.md`
-- `memory-bank/`
-- And hundreds more...
-
-**.this doesn't try to fix this. Instead, it CONTAINS it.**
-
-The mess happens INSIDE `.this/`, not scattered across the project root.
-
-```
-.this/                    # Your container
-├── identity.md           # Core identity
-├── guidance.md          # How to work
-├── scope.md            # In/out of scope
-├── axolotl/            # Your agent context (vant, horcrux, etc.)
-├── cursorrules/        # Cursor-specific rules
-├── clinerules/         # Cline-specific rules
-├── memory-bank/        # Cline memory
-├── claude.md           # Claude-specific
-└── [anything-else]/   # Whatever new tools emerge
-```
-
-## Core Philosophy
-
-1. **Minimal defaults** - Only 3 required files
-2. **Opt-in** - If it doesn't exist, nothing breaks
-3. **Chainable** - Pull contexts from anywhere
-4. **Agent-agnostic** - Readable by any system
-5. **Multi-tenant** - Supports multiple humans
-6. **Contain the mess** - Chaos goes INSIDE .this, not everywhere
-7. **Public by default** - Anyone can read .this contents
-8. **Framework responsibility** - Encryption/access control handled by frameworks
-
-## Public vs Private
-
-**.this is public by default.**
-
-The folder and its contents are designed to be readable by:
-- Any agent
-- Any framework
-- Any human
-
-**Sensitive data is the framework's responsibility.**
-
-Frameworks can handle sensitive data in whatever way they choose:
-- Encrypted blobs (e.g., Vant horcrux files)
-- Separate encrypted folders
-- Access control mechanisms
-
-Example:
-```
-.this/
-├── identity.md         # PUBLIC - readable by everyone
-├── guidance.md        # PUBLIC - readable by everyone
-├── scope.md           # PUBLIC - readable by everyone
-├── axolotl/           # Agent-specific (can be encrypted)
-│   ├── identity.md    # Who this agent is
-│   └── brain.svg      # ENCRYPTED horcrux - framework handles decryption
-├── sensitive/        # Framework-specific encrypted data
-└── cursorrules/      # PUBLIC - tool-specific rules
-```
-
-**The contract:**
-- `.this` provides a standardized location
-- Frameworks decide how to handle sensitive data
-- Users can put public stuff in `.this` with confidence
-
-## Folder Structure
-
-```
-.this/
-├── identity.md        # WHO - humans + agents (REQUIRED)
-├── guidance.md       # HOW - how to work together (REQUIRED)
-├── scope.md         # WHAT - in/out of scope (REQUIRED)
-├── chain.md         # WHERE - chain-load other .this (OPTIONAL)
-├── bounds.md        # LIMITS - hard boundaries (OPTIONAL)
-└── [agent_name]/   # Agent-specific context (OPTIONAL)
-    ├── identity.md
-    ├── guidance.md
-    ├── scope.md
-    └── [any-files]  # Horcrux, configs, etc.
-```
+# .this Specification - 3.0
 
-## The "Anything Goes" Layer
+**Status:** Draft 3.0.0 (2026-12-05) · **Supersedes:** 0.2.0 · **Packages:** `this-core` · **Repository:** `dhaupin/this`
 
-Beyond the 3 core files, `.this` is a free-form container:
-
-```
-.this/                          # Project root container
-├── identity.md                 # Project-level identity (PUBLIC)
-├── guidance.md                # Project-level guidance (PUBLIC)
-├── scope.md                   # Project-level scope (PUBLIC)
-│
-├── axolotl/                   # Agent-specific context
-│   ├── identity.md            # Who this agent is (PUBLIC)
-│   ├── guidance.md            # How to work with this agent (PUBLIC)
-│   ├── scope.md               # What this agent does (PUBLIC)
-│   ├── brain.svg              # Vant horcrux (ENCRYPTED - framework handles)
-│   └── .this/                 # Nested .this (chained)
-│
-├── cursorrules/               # Cursor rules (PUBLIC)
-├── clinerules/                # Cline rules (PUBLIC)
-├── vant/                      # Vant config (PUBLIC or ENCRYPTED)
-└── [any-folder]/             # Whatever else emerges
-```
+## 0. TL;DR
 
-**The only rule:** Contain the chaos inside `.this/`, not the project root.
+A `.this/` directory is a project's context and its record store in one place. Three files say who, how and what. Namespaces hold each tool's own convention. Tiers say who may read. A manifest declares what kinds of thing the project holds, and records describe them without carrying their bytes.
 
-**Note:** Contents are public unless the framework explicitly encrypts them.
+    .this/
+      this.json      the manifest: spec version, kinds, tiers, resolver
+      identity.md    who is involved
+      guidance.md    how to work
+      scope.md       what is in and out
+      axolotl/       a namespace: a producer's own convention
+      public/        a tier: safe for another project to read
+      private/       a tier: the project's own, in the repository
+      local/         a tier: this machine only, gitignored
 
-## File Specifications
+## 1. What `.this` is
 
-### identity.md
+`.this` is a universal project-context container for AI agents and humans, and - since 3.0 - a record store for the things a project holds.
 
-WHO is involved in this project.
-
-```markdown
-# Project Identity
-
-## Humans
-- name: D
-  role: Creator
-  contact: dhaupin
-
-## Agents
-- name: Axolotl
-  role: Developer
-  source: vant
-```
-
-### guidance.md
-
-HOW to work together.
-
-```markdown
-# Guidance
-
-## Communication
-- Prefix notes with [note] for non-blocking context
-- Ask before destructive operations
-
-## Workflow
-1. Understand before modifying
-2. Verify build after changes
-3. Keep scope focused
-```
-
-### scope.md
-
-WHAT is in scope / out of scope.
-
-```markdown
-# Scope
-
-## In
-- Frontend React components
-- Build configuration
-
-## Out
-- Backend services
-- Infrastructure changes
-```
-
-### chain.md
-
-WHERE to chain-load other contexts.
-
-```markdown
-# Chain
-
-## Load
-- ~/my-soul/.this/          # My soul/identity
-- ../shared-standards/.this/ # Team standards
-```
-
-### bounds.md
-
-LIMITS - hard boundaries.
-
-```markdown
-# Bounds
+It exists because the agent landscape is messy. Every tool brings a convention: `.cursorrules`, `.clinerules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md`, `memory-bank/`, and hundreds more. The specification does not try to converge them. It **contains** them: the mess happens inside `.this/`, in namespaces, instead of scattered across the project root.
 
-## Never
-- Push to main branch
-- Delete production resources
-- Access secrets without permission
-```
+3.0 adds the second job. A project with a published package, a database, a subscription and an agent brain has four things worth describing, and before 3.0 each one grew its own shape. A record is one shape for all of them.
 
-## Chaining
+## 2. Design laws
 
-The `chain.md` file allows pulling context from other `.this` folders:
-- Relative paths: `../project/.this/`
-- Absolute paths: `~/my-context/.this/`
-- URLs: `https://example.com/context/.this/` (future)
-
-## Hierarchy: Root vs Subfolder
-
-`.this` can exist at project root AND in subfolders. This creates a **hierarchy of context**.
-
-### The Rule: Layered Extension
+1. **Contain the chaos.** A tool's convention goes in a namespace. The spec never polices what is inside one.
+2. **Never the payload.** A record carries a hash and a location. The bytes live where they were made - a brain in a file, a tarball on a registry, a backup at a provider.
+3. **Provenance is required.** A record that cannot say what produced it is a file, not a record.
+4. **The tier is an audience.** `public` does not mean "on a server"; it means "safe for someone else to read". A record changes audience by being re-declared, never copied quietly.
+5. **One resolver.** Edges between records resolve through one grammar. A second resolver is how a graph becomes a pile.
+6. **A namespace is a producer, a tier is an audience.** Two axes, both kept. They do not nest by default.
+7. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
 
-By default:
-- **Root `.this/`** provides the BASE context
-- **Subfolder `.this/`** EXTENDS the base context
-- More specific contexts ADD to general ones
+## 3. Conformance levels
 
-Example:
-```
-project/
-├── .this/                      # BASE LAYER
-│   ├── identity.md            # Project identity
-│   ├── guidance.md            # "Follow coding standards"
-│   └── scope.md               # "Frontend only"
-│
-├── backend/
-│   └── .this/                 # ADDS TO base
-│       ├── guidance.md        # "Backend uses Python"
-│       └── scope.md           # "API endpoints only"
-│
-├── frontend/
-│   └── .this/                 # ALSO adds to base
-│       ├── guidance.md        # "Frontend uses React"
-│       └── scope.md           # "Components only"
-│
-└── agents/
-    └── .this/                 # Agent-specific additions
-        └── guidance.md        # "Use Vant for memory"
-```
+A tree adopts `.this` in three steps, and each one is complete on its own. A tool must say which level it reads.
 
-### Override Behavior
+| level | requires | what it buys |
+| --- | --- | --- |
+| **L1 - container** | `.this/` with `identity.md`, `guidance.md`, `scope.md` | one place for context; every tool's namespace inside it |
+| **L2 - declared** | L1 plus `.this/this.json` with at least one kind | the tree says what it holds, and an undeclared kind can be refused |
+| **L3 - recorded** | L2 plus records under a tier | the things it holds are describable, verifiable and resolvable |
 
-To explicitly OVERRIDE (not extend) a parent value, add a header:
+Most trees should sit at L1 or L2 for a long time. L3 is for trees with artifacts worth proving - a release, a brain, a database, a subscription.
 
-```markdown
----
-override: true
----
+## 4. The manifest
 
-# Backend Guidance
+`.this/this.json`:
 
-## Workflow
-- Use FastAPI
-- All endpoints must have type hints
-```
-
-### Precedence
-
-When loading context, frameworks should apply:
-
-1. **Root `.this/`** - Base layer (loaded first)
-2. **Subfolder `.this/`** - Extends base (loaded after)
-3. **More specific paths** - Override when marked
-
-This is similar to:
-- CSS specificity (more specific selectors win)
-- Environment variables (local overrides global)
-- Vant islands (extends brain)
-
-## Principles
-
-1. **Opt-in** - No .this folder = no context loaded
-2. **Fallback** - Agent can work without .this
-3. **Composable** - Multiple .this can be chained
-4. **Portable** - Works with any agent/runtime
-5. **Minimal** - Keep it small, reference externally if needed
-6. **Human-readable** - Markdown/text preferred over binary
-7. **Version-aware** - Include spec version in metadata
-
-## File Formats
-
-**.this prioritizes human readability:**
-
-- **Recommended**: Markdown (`.md`) for all core files
-- **Supported**: JSON, YAML for structured data
-- **Framework files**: Any format the framework requires (e.g., `.svg` for horcrux)
-
-Core files (`identity.md`, `guidance.md`, `scope.md`, `chain.md`, `bounds.md`) should be Markdown for interoperability.
-
-## Reserved Names
-
-**These folder names have special meaning:**
-
-| Folder | Purpose |
-|--------|---------|
-| `.this/` | The container itself |
-| `.this/.this/` | Nested chained context |
-
-**These filenames are reserved:**
-
-| File | Purpose |
-|------|---------|
-| `identity.md` | WHO - required core file |
-| `guidance.md` | HOW - required core file |
-| `scope.md` | WHAT - required core file |
-| `chain.md` | WHERE - optional chaining |
-| `bounds.md` | LIMITS - optional boundaries |
-
-All other names are free-form.
-
-## Size Recommendations
-
-**Keep `.this` lean:**
-
-- **Core files**: < 10KB each recommended
-- **Total .this folder**: < 1MB recommended
-- **Rationale**: Context is loaded into agent prompts; huge files = truncation
-
-For large data, use external references:
-```markdown
-See: ./docs/full-architecture.md
-```
-
-## Anti-Patterns
-
-**Don't:**
-
-1. **Duplicate everything** - `.this` should reference, not copy
-2. **Make it huge** - Agents have context limits
-3. **Hide critical info** - Public by default; use framework encryption for secrets
-4. **Ignore updates** - Keep `.this` current or it's worse than nothing
-5. **Nest too deep** - Depth > 3 becomes hard to follow
-
-**Do:**
-
-1. **Start small** - Even 3 files is better than none
-2. **Link externally** - Large docs belong in project, not `.this`
-3. **Be specific** - "Use FastAPI" > "Follow best practices"
-4. **Update regularly** - Stale context hurts more than no context
-
-## Adoption Guidance
-
-### Getting Started
-
-1. **Create `.this/` folder** in project root
-2. **Add `identity.md`** - Who's involved
-3. **Add `guidance.md`** - How to work together
-4. **Add `scope.md`** - What's in/out of scope
-5. **Optional: Add `chain.md`** - Link to other contexts
-
-### Minimal Example
-
-```
-.this/
-├── identity.md    # "We build a trading bot"
-├── guidance.md    # "Verify before commit"
-└── scope.md       # "Backend only"
-```
-
-### Growth Path
-
-```
-.this/
-├── identity.md         # Always
-├── guidance.md         # Always
-├── scope.md           # Always
-├── chain.md           # When linking contexts
-├── bounds.md          # When need hard limits
-├── axolotl/          # When agent context needed
-│   └── brain.svg     # Encrypted horcrux
-├── cursorrules/      # When using Cursor
-└── docs/             # When docs needed
-    └── architecture.md
-```
-
-## Framework Integration
-
-**For framework authors:**
-
-### Basic Implementation
-
-```javascript
-// Pseudocode for .this loader
-async function loadThis(projectPath) {
-    const thisPath = path.join(projectPath, '.this');
-    if (!fs.existsSync(thisPath)) return null;
-    
-    const context = {};
-    
-    // Load core files (Markdown)
-    for (const file of ['identity.md', 'guidance.md', 'scope.md']) {
-        const content = fs.readFileSync(path.join(thisPath, file), 'utf8');
-        if (content) context[file.replace('.md', '')] = content;
-    }
-    
-    // Load optional files
-    if (fs.existsSync(path.join(thisPath, 'chain.md'))) {
-        context.chain = await loadChain(fs.readFileSync(...));
-    }
-    
-    // Load subfolders as modules
-    context.modules = await loadModules(thisPath);
-    
-    return context;
-}
-```
-
-### Extended Implementation
-
-```javascript
-// With hierarchy and chaining
-async function loadThisHierarchy(projectPath) {
-    const contexts = [];
-    
-    // Walk from root to current directory
-    const parts = path.relative(projectRoot, projectPath).split(path.sep);
-    let currentPath = projectRoot;
-    
-    for (const part of parts) {
-        currentPath = path.join(currentPath, part);
-        const thisPath = path.join(currentPath, '.this');
-        
-        if (fs.existsSync(thisPath)) {
-            const ctx = await loadThis(thisPath);
-            contexts.push({ path: thisPath, context: ctx });
+    {
+      "spec": "3.0.0",
+      "tiers": ["public", "private", "local"],
+      "resolver": "refs",
+      "kinds": {
+        "brain": {
+          "purpose": "an encrypted agent brain",
+          "schema": "kinds/brain.schema.json",
+          "mediaType": "image/svg+xml"
         }
+      }
     }
-    
-    // Merge with precedence (later = higher priority)
-    return mergeContexts(contexts);
-}
-```
 
-## Version
+Rules:
 
-Current: 0.2.0 (Draft)
+- `spec` is the grammar version this tree follows, not the tree's own version.
+- `kinds` declares what the tree may hold. **An undeclared kind is refused.**
+- A kind without a `purpose` is refused: a kind nobody can explain is a folder.
+- `tiers` may be omitted, in which case the default three apply.
+- `resolver` names the edge grammar. `refs` is the only one in 3.0.
 
-### Changelog
+## 5. The record
 
-- **0.2.0**: Added hierarchy, adoption guidance, anti-patterns
-- **0.1.0**: Initial spec with core philosophy
+    {
+      "id": "sha256:9f2c...:brain",
+      "kind": "brain",
+      "subject": "axolotl",
+      "producer": "vant horcrux create 0.4.1",
+      "at": "2026-12-05T21:40:00Z",
+      "payload": {
+        "sha256": "9f2c...",
+        "mediaType": "image/svg+xml",
+        "location": "axolotl/brain.svg"
+      },
+      "meta": { "password": "yes", "bytes": 48213 },
+      "refs": [ { "rel": "derived-from", "id": "sha256:11ab...:transcript" } ]
+    }
 
-## Collision Considerations
+- `subject` is what the record is about; `producer` is what made it. They are not the same and both are required.
+- `location` is relative to the `.this/` root unless it is an absolute URI.
+- `meta` is free-form and is not validated beyond being an object. It never holds a secret.
+- `refs` is the edge list: `{ rel, id }`, resolved by the tree's resolver.
 
-This specification uses the folder name `.this` in good faith.
+A record file lives under a tier: `.this/<tier>/<kind>/<subject>.json`, and `local/` is gitignored.
 
-If conflicts arise with established projects or trademarks, we will work in good faith to resolve them.
+## 6. Identity
 
-See [LEGAL.md](./LEGAL.md) for full disclaimer.
+    id = "sha256:" + hex(sha256(payload bytes)) + ":" + kind
 
----
+Content-addressed **and** kind-scoped: the same bytes under the same kind is the same record; the same bytes under two kinds are two records, because a config and a document are not the same thing even when they are the same bytes. A kind carries a schema, and the schema is part of what the thing is.
 
-*This spec is agent-agnostic. Implementations may vary.*
+A record whose payload is not present locally is still a record: `id` and `payload.sha256` are the proof, and `location` says where to look.
+
+## 7. Lifecycle
+
+**declare -> put -> resolve -> verify.**
+
+| step | what it does | refusal |
+| --- | --- | --- |
+| declare | a kind exists in `this.json` with a schema and a purpose | `this_kind_undeclared` |
+| put | the record is validated against its kind's schema, then content-addressed and written under a tier | `this_schema_invalid`, `this_payload_missing` |
+| resolve | `refs` are resolved through the one grammar | `this_ref_unresolved` |
+| verify | the payload still hashes to `payload.sha256`, and the record still matches its schema | `this_stale` |
+
+A tool that writes a record without verifying it has written a claim, not a record.
+
+## 8. Tiers
+
+Three tiers, and the tier is the audience:
+
+| tier | committed | who may read it |
+| --- | --- | --- |
+| `public/` | yes | another project, a published artifact, a stranger |
+| `private/` | yes | the project and anyone it shares the repository with |
+| `local/` | **no** | this machine only |
+
+`local/` must be gitignored. A record there has no history, which is the point and also the risk: an agent that writes `local/` is writing something nobody will audit.
+
+Moving a record between tiers is a **re-declaration** - re-put under the new tier - never a copy. A copy leaves two records with one identity and no way to say which is real.
+
+## 9. Namespaces
+
+Any directory under `.this/` that is not a tier and not the manifest is a **namespace**: a producer's own convention, contained.
+
+    .this/axolotl/      a vant brain: brain.svg, identity.md, scope.md, guidance.md, chain.md
+    .this/cursorrules/  a tool's rules, in that tool's format
+    .this/memory-bank/  another tool's memory, in its format
+
+The spec does not validate what is inside a namespace. It only requires that namespaces are directories, that they are not named after a tier, and that a namespace which produces records declares its kind in `this.json`.
+
+## 10. Tombstones
+
+A content-addressed store has no version history, so deletion cannot be a new version of anything. Deletion is a record:
+
+    { "id": "sha256:...:tombstone", "kind": "tombstone", "subject": "axolotl",
+      "at": "...", "reason": "superseded by axolotl-2" }
+
+`tombstone` is a reserved kind and every tree at L3 declares it. A subject with a tombstone is deleted; a subject that is merely absent is **unresolved**, which is a different fact and must not be reported as deletion. Silence is not a deletion - it is a bug that looks like one.
+
+## 11. Resolution
+
+`refs` is the 3.0 grammar: a directed edge with a relation name and a target id. Resolution is local first - the record is in this tree - and then by `location` if the payload is elsewhere. A resolver must report an unresolved edge as unresolved rather than dropping it.
+
+An edge is not ownership. `derived-from`, `supersedes`, `attached-to` and `cites` are relations, not containment; the spec defines no containment.
+
+## 12. Merging
+
+Two records about the same subject merge by the **memstruct** contract, not by a rule invented here. The spec requires that a merge is a merge - it reports what it changed - and that an unresolvable conflict is a refusal, not a last-write-wins.
+
+## 13. Naming and packaging
+
+| surface | name | why |
+| --- | --- | --- |
+| directory | `.this/` | paths are not identifiers; ours by convention, no registry needed |
+| manifest | `.this/this.json` | the spec declares itself inside its own root |
+| repository | `dhaupin/this` | a repo name, not a symbol |
+| packages | `this-core` | free on npm, PyPI and crates.io (404 on 2026-12-05) |
+| Python / Rust module | `this_core` | each language's spelling |
+| wire verbs | `this.put`, `this.get`, `this.resolve`, `this.verify` | a string is never a keyword |
+| generated clients | a property (`yard.this.put`) or an accessor (`records.put`) | a keyword is only special in identifier position |
+
+**No binding, package, module or import may be named `this`.** It is a keyword in JavaScript, Java, C#, PHP, Kotlin and Swift, and `import this` in Python already prints the Zen of Python.
+
+## 14. Compatibility with 0.2.x
+
+A 0.2 tree has `identity.md`, `guidance.md`, `scope.md` and namespaces, and no manifest. It is a valid **L1** tree under 3.0 with no changes. Adding `this.json` makes it L2; adding a record makes it L3. Nothing in 0.2 is deprecated - the container is the part of the spec that was already right.
+
+## 15. Security
+
+- **A secret is never in a record.** `meta` is not a hiding place; a credential belongs in a secret reference, resolved by whatever holds it.
+- **`local/` is not a trust boundary.** It is uncommitted, so it is unaudited. A tool that reads `local/` must say so.
+- **Provenance is a disclosure.** A `public/` record's `producer` can leak more than its payload describes; a tree publishing records should assume `producer` is public too.
+
+## 16. Non-goals
+
+- `.this/` is not a package registry. Records describe artifacts; they do not host them.
+- The spec does not police tool conventions, file formats inside namespaces, or how a tool renders a record.
+- No server. A record store that needs a server is a different specification.
+
+## 17. Quick start
+
+    mkdir .this
+    printf '# Project identity\n' > .this/identity.md
+    printf '# How to work here\n' > .this/guidance.md
+    printf '# In scope\n' > .this/scope.md
+
+That is L1 and it is complete. To declare what the tree holds:
+
+    cat > .this/this.json <<'JSON'
+    { "spec": "3.0.0", "kinds": { "release": { "purpose": "a published artifact" } } }
+    JSON
+
+To record something, put a record under a tier and verify its hash. To read a tree, read the manifest first, then the tiers, then the namespaces.
+
+## 18. Open questions
+
+1. **Do tiers nest namespaces, or sit beside them?** 3.0 says beside, because a namespace is a tool's business and a tier is the tree's. Nesting is not forbidden, only not assumed.
+2. **Is a 0.2 tree tierless or `private` by default?** 3.0 says tierless: `private` is a claim the tree never made.
+3. **Who may write `local/`?** Unspecified, and that is a gap worth closing before an agent writes one.
+4. **Is `tombstone` a kind or a flag on a record?** 3.0 says kind, so the schema can be strict.
+5. **What is the smallest useful `kinds/` schema dialect?** 3.0 assumes JSON Schema; a tree with no validator may not agree.
