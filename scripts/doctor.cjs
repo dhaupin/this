@@ -46,6 +46,33 @@ function doctor(root) {
   }
   if (!kinds.tombstone) add('this_kind_undeclared', 'this.json#kinds', 'the reserved kind tombstone must be declared');
 
+  // Aliases: a symlink or a `.this-alias` pointer, read-only by default.
+  // Depth is one - a target that is itself an alias is a configuration problem,
+  // not a feature - and a target that does not resolve is not "empty".
+  for (const st of STATES) {
+    const dir = path.join(root, st);
+    if (!fs.existsSync(dir)) continue;
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      const rel = path.relative(root, p).split(path.sep).join('/');
+      if (e.isSymbolicLink()) {
+        if (!fs.existsSync(p)) { add('this_node_unresolved', rel, 'alias target does not exist'); continue; }
+        const real = fs.realpathSync(p);
+        if (fs.lstatSync(real).isSymbolicLink()) add('this_alias_cycle', rel, 'alias target is itself an alias');
+        continue;
+      }
+      if (!e.name.endsWith('.this-alias')) continue;
+      let a;
+      try { a = JSON.parse(fs.readFileSync(p, 'utf8')); }
+      catch (err) { add('this_schema_invalid', rel, 'unparseable alias: ' + err.message); continue; }
+      if (typeof a.target !== 'string' || !a.target) { add('this_schema_invalid', rel, 'alias target is required'); continue; }
+      if (a.mode && !['read-only', 'read-write'].includes(a.mode)) add('this_schema_invalid', rel, `alias mode must be read-only or read-write, got ${a.mode}`);
+      if (a.target.endsWith('.this-alias')) add('this_alias_cycle', rel, 'alias target is itself an alias');
+      const target = path.resolve(path.dirname(p), a.target);
+      if (!fs.existsSync(target)) add('this_node_unresolved', rel, `alias target does not exist: ${a.target}`);
+    }
+  }
+
   const ids = new Map();
   const refs = [];
   for (const st of STATES) {
