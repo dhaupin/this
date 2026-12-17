@@ -1,15 +1,22 @@
 # Circle-back design: registry, secrets, permissions
 
-Proposals, not spec text. Each one states the shape, the refusals it needs and the decisions it leaves to the owner. Registry first, because records, nodes and forges all reference identities.
+Proposals, not spec text. Each states the shape, the refusals, and what is still TBA. Registry first, because records, nodes, forges and roles all reference identities.
 
 ## 1. Registry
 
-**The problem.** A `.this/` has no name of its own. Two projects both have `.this/`, and nothing distinguishes them. Records reference subjects, nodes reference members, forges reference trees - all of them need an identity, and today there is none.
+**Problem.** A `.this/` has no name of its own: two projects both have `.this/`, and nothing distinguishes them.
 
-**The core idea: identity is derived, names are claimed.** Every `.this/` has an identity from birth, whether or not anyone ever names it: the **content root**, a Merkle hash over the manifest and the records it declares. A name is a claim layered on top, and the claim is a record. That means a stranger's `.this/` can be referenced and verified the moment it exists, which is what "capture randos" actually requires.
+**Core idea: identity is derived, names are claimed.** Every `.this/` has an identity from birth - a content root over what it declares - so a stranger's folder is referenceable before anyone names it. A name is a claim layered on top, and a claim is a record.
 
     identity = this:sha256:<content root>
     name     = @scope/name        (a claim, not an identity)
+
+**The content root.** Merkle over the manifest and the declared records, excluding `local/` and `util/`:
+
+    contentRoot = sha256( manifest.sha256 ||
+                          sort( kind + ":" + subject + ":" + payload.sha256 for every record ) )
+
+Excluding `local/` is not a detail - it is the whole property. A root that includes machine-local content changes per machine, which would make every claim unverifiable. `util/` is excluded for the same reason: tooling is not content.
 
 **The claim record.**
 
@@ -20,59 +27,72 @@ Proposals, not spec text. Each one states the shape, the refusals it needs and t
                 "proof": { "kind": "repo", "ref": "dhaupin/keystone@main" },
                 "supersedes": null } }
 
-- A claim maps a **name** to an **identity**. The identity never changes; a name may be re-pointed, and every re-point is another claim with `supersedes` set.
-- `proof` is how a claim is checkable without a service: a repository ref, a signed statement, or a hosted file. The spec defines the kinds; the adopter decides which kinds it accepts.
-- A claim is a record, so it is content-addressed, append-only and verifiable offline like everything else.
+- A claim maps a **name** to an **identity**. Identity never changes; a name may be re-pointed, and every re-point is another claim with `supersedes` set, so the history of a name is legible.
+- `proof` kinds: `repo`, `signed`, `hosted`, `none`. The spec defines the kinds; the adopter decides which it accepts. `none` is legal, and a registry that accepts `none` is saying it does not verify - which is a decision, not a loophole.
+- A claim is a record: content-addressed, append-only, verifiable offline.
 
-**The registry is an ordered claim list, not a server.** A registry is a hash-chained sequence of claims - the same shape as a receipt chain - and it may live as a file in a repository, as its own repository, or behind a service. The spec defines the entry shape and the ordering rule; it does not host anything.
+**The registry is an ordered claim list, not a server.**
 
     registry/
-      index.json          { "entries": [ { "name", "identity", "claim", "at" } ] }
-      chain.json          seq / prev / hash, one per accepted claim
+      index.json     { "entries": [ { "name", "identity", "claim", "at", "seq" } ] }
+      chain.json     seq / prev / hash, one per accepted claim
+
+It may live as a file in a repository, as its own repository, or behind a service. The spec defines the entry shape and the ordering rule; it hosts nothing.
 
 **Collision and capture.**
 
-- **First claim wins within a registry.** A second claim for the same name is refused (`this_name_taken`) unless it supersedes the first and carries a proof the registry accepts.
-- **An unnamed tree is not invisible.** It is addressable by `this:sha256:<root>` and reports as `this:unclaimed`. Capture means it can be named later, or cited by identity now.
-- **Identity drift is detectable.** A tree whose content root no longer matches its claim is `this_identity_drift`, and the claim does not silently follow.
+- **First claim wins within a registry.** A second claim on a name is `this_name_taken` unless it supersedes with an accepted proof.
+- **Names are unique per registry, not globally.** A tree may be claimed in a private registry and a public one; a conflict between registries is visible, not resolved by the spec.
+- **An unnamed tree is unclaimed, not invisible.** It is addressable by `this:sha256:<root>` and reports as `this:unclaimed`. Capture means it can be named later or cited by identity now.
+- **Drift is detectable.** A tree whose root no longer matches its claim is `this_identity_drift`; the claim does not silently follow.
+- **`this` is reserved** for the spec itself, in every registry.
 
-**Name syntax.** `@scope/name`, lowercase, 2-64 characters, `[a-z0-9._-]`, and no reserved word: a state name, `boot`, `snapshots`, `util`, `main`, `this`.
+**Name syntax.** `@scope/name`, lowercase, 2-64 chars, `[a-z0-9._-]`, no reserved word (a state name, `boot`, `snapshots`, `util`, `main`, `this`).
 
-**Refusals.** `this_name_invalid`, `this_name_taken`, `this_claim_unproven`, `this_identity_drift`, `this_registry_unreachable`, `this_claim_cycle` (a claim superseding itself through a chain).
+**Refusals.** `this_name_invalid`, `this_name_taken`, `this_claim_unproven`, `this_identity_drift`, `this_registry_unreachable`, `this_claim_cycle`.
 
-**Decisions owed.** Is the content root over the manifest plus records, or over the whole `.this/` tree? Is a name globally unique or per registry? Does a claim need a proof at all for a local-only tree?
+**TBA.** Whether a claim may point at a subtree rather than a whole `.this/`. Whether the registry index is signed as a whole. How a registry is discovered (it is a node, so §12 should answer it).
 
 ## 2. Secrets
 
 **The shape, not the store.** A record may reference a secret; it may never carry one.
 
-    "meta": { "secretRef": { "kind": "env", "ref": "KEYSTONE_PASSWORD" } }
-    "meta": { "secretRef": { "kind": "file", "ref": "~/.config/this/keystone.key" } }
-    "meta": { "secretRef": { "kind": "provider", "ref": "vault://team/keystone" } }
+    "meta": { "secretRef": { "kind": "env", "ref": "KEYSTONE_PASSWORD", "fingerprint": "sha256:ab12..." } }
+    "meta": { "secretRef": { "kind": "file", "ref": "~/.config/this/keystone.key", "fingerprint": "sha256:..." } }
+    "meta": { "secretRef": { "kind": "provider", "ref": "vault://team/keystone", "fingerprint": "sha256:..." } }
 
-- Three kinds only: `env`, `file`, `provider`. A provider is an adopter's business; the spec only requires that the reference is resolvable by whoever runs the tree.
-- **A record with a value-shaped secret is refused** (`this_secret_in_record`). Detection is lint: a known-prefix scan plus a high-entropy heuristic. It will not catch everything, and the spec says so rather than promising a guarantee.
-- **A `boot/` artifact may be encrypted**; the key reference lives outside the artifact, in the record's `meta` or in the adopter's own secret store. The vant filename convention stays vant's convention.
-- **The spec offers suggestions and models; ops and providers enforce.** No secret resolution is specified, because a spec that resolves secrets is a secret store.
+- Three kinds only: `env`, `file`, `provider`. A provider is an adopter's business.
+- **`fingerprint` is optional and useful.** It is a truncated hash of the secret value, so a resolver can prove it resolved the *right* secret without the record holding one. A mismatch is `this_secret_fingerprint_mismatch`.
+- **Resolution happens at use, not at put.** A record is valid whether or not the secret is present; a tree that cannot resolve it refuses the operation, not the record.
+- **A value-shaped secret is refused** (`this_secret_in_record`) by lint: known prefixes, entropy, and a rule that a `meta` key matching `(password|token|secret|key|credential)` must be a `secretRef` object, never a string. Detection will not catch everything, and the spec says so rather than promising a guarantee.
+- **A `boot/` artifact may be encrypted.** The artifact's record carries `encrypted: true` and a `secretRef`; the key never lives inside the artifact. Vant's filename convention stays vant's convention.
+- **Suggestions and models, not enforcement.** No secret resolution is specified, because a spec that resolves secrets is a secret store.
 
-**Decisions owed.** Does `secretRef` belong in `meta` or in its own field? Is an unresolvable reference a refusal at put time or at use time?
+**Refusals.** `this_secret_in_record`, `this_secret_unresolved`, `this_secret_fingerprint_mismatch`.
 
-## 3. Staging permissions and escalations
+**TBA.** Whether `secretRef` lives in `meta` or gets its own top-level field. Whether a `provider` kind needs a registered adapter or is just a URI.
 
-**What may promote.** A promotion requires an **approval record**: `kind: approval`, naming the subject, the from and to states, the approver, the time, and the hash of what was approved. A promotion without one is `this_approval_missing`.
+## 3. Permissions and roles
 
-**Escalations.** An escalation is a record with a scope, a reason, an approver and an **expiry**. It is how an operator says "this may pass the gate until Friday".
+**Leverage, not invention.** The tree already declares a taxonomy (§12), nodes are addressable, and records carry provenance. Roles attach to those instead of introducing a parallel system.
 
-    { "kind": "escalation", "subject": "keystone", "producer": "...", "at": "...",
-      "meta": { "scope": "promote:staging->private", "by": "dhaupin",
-                "reason": "incident 412", "expires": "2026-12-12T00:00:00Z" } }
+- **A principal** is a node: a person, an agent, a service. Its identity is a registry identity (§1) or a local name, so "who" is answerable in the same vocabulary as "what".
+- **A role** is a named capability set, declared in the manifest:
 
-- An escalation that has expired is refused at use (`this_escalation_expired`), not at creation. A rule that only checks on write is a rule that stops being true quietly.
-- An escalation that names a scope the tree does not declare is `this_escalation_scope`.
-- Every escalation is a receipt's subject, so "who let this through, and why" is answerable from the record alone.
+      "roles": {
+        "maintainer": { "may": ["put:private", "promote:staging->private", "claim", "forge"] },
+        "contributor": { "may": ["put:staging"] },
+        "auditor": { "may": ["verify", "read:private"] } }
 
-**Decisions owed.** Can an escalation approve its own author? Is a scope a string or a structured pair of states? Do escalations belong in `private/` only, or may an operator put them in `public/` as evidence?
+- **A permission** is `<verb>:<scope>`. Verbs: `put`, `promote`, `claim`, `forge`, `approve`, `escalate`, `verify`, `read`, `delete`. A scope is a state, a namespace, or a taxonomy group - never a free string.
+- **A grant** is a record binding a principal to a role, with a grantor, a time and an optional expiry. A revocation is another grant record with `revoked: true`, so grants are append-only like everything else.
+- **An approval** is a record naming the subject, the transition, the approver and the hash of what was approved. A promotion without one is `this_approval_missing`.
+- **An escalation** is a record with a scope, a reason, an approver and an **expiry**. It is how an operator says "this may pass the gate until Friday". The expiry is checked **at use**, not at creation, because a rule that only checks on write is a rule that stops being true quietly.
 
-## 4. Still open
+**Refusals.** `this_role_unknown`, `this_permission_denied`, `this_grant_expired`, `this_grant_revoked`, `this_approval_missing`, `this_escalation_expired`, `this_escalation_scope`.
 
-Remote node trust and canonical copies, dialect ids (reserved list versus hash), `~/.this` in a manifest, evidence alias shape, and our own `kinds/` schemas. Each one is smaller than the registry and waits on it, because all of them name things.
+**TBA.** Whether a principal may hold a role that grants `approve` on its own promotion. Whether an escalation may be authored by the person it unblocks (probably not - otherwise it is a self-serve waiver). Whether roles are declared per namespace or per tree.
+
+## 4. Why migrations exist anyway
+
+The two existing `.this` folders are experimental stubs, never wired - but nobody knows what someone else adopted v2 for, and v3.1 will change structure. So the mechanism is snapshots (§10 of the spec): a tool that changes a tree takes a snapshot first and records what changed. The spec does not migrate anyone, and the evidence still exists. That is the difference between "we abandoned v2" and "we cannot say what v2 was".
