@@ -19,5 +19,9 @@ jobs:
         run: node scripts/check-refusals.test.cjs
       - name: content root vectors
         run: node scripts/content-root.test.cjs
-      - name: dogfood tree
+      - name: doctor bites
+        run: node scripts/doctor.test.cjs
+      - name: dogfood tree - doctor
+        run: node scripts/doctor.cjs .this
+      - name: dogfood tree - identity
         run: node scripts/content-root.cjs .this
