@@ -11,7 +11,9 @@ A `.this/` directory is a project's context and its record store in one place. T
       identity.md    who is involved
       guidance.md    how to work
       scope.md       what is in and out
-      axolotl/       a namespace: a producer's own convention
+      keystone/      a namespace: a producer's own convention
+        identity.md    data: flat, readable
+        boot/          artifact: the opaque bundle a tool ships (horcrux, zip, ...)
       public/        a tier: safe for another project to read
       private/       a tier: the project's own, in the repository
       local/         a tier: this machine only, gitignored
@@ -32,7 +34,8 @@ It exists because the agent landscape is messy. Every tool brings a convention: 
 4. **The tier is an audience.** `public` does not mean "on a server"; it means "safe for someone else to read". A record changes audience by being re-declared, never copied quietly.
 5. **One resolver.** Edges between records resolve through one grammar. A second resolver is how a graph becomes a pile.
 6. **A namespace is a producer, a tier is an audience.** Two axes, both kept. They do not nest by default.
-7. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
+7. **Data is readable, artifacts are opaque.** A namespace holds both, and the difference is a directory: flat files are data a human or agent reads, `boot/` is an artifact a tool produced. An artifact needs a record; data does not.
+8. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
 
 ## 3. Conformance levels
 
@@ -42,7 +45,7 @@ A tree adopts `.this` in three steps, and each one is complete on its own. A too
 | --- | --- | --- |
 | **L1 - container** | `.this/` with `identity.md`, `guidance.md`, `scope.md` | one place for context; every tool's namespace inside it |
 | **L2 - declared** | L1 plus `.this/this.json` with at least one kind | the tree says what it holds, and an undeclared kind can be refused |
-| **L3 - recorded** | L2 plus records under a tier | the things it holds are describable, verifiable and resolvable |
+| **L3 - recorded** | L2 plus records under a tier | the things it holds are describable, verifiable and resolvable; every artifact has one |
 
 Most trees should sit at L1 or L2 for a long time. L3 is for trees with artifacts worth proving - a release, a brain, a database, a subscription.
 
@@ -76,13 +79,13 @@ Rules:
     {
       "id": "sha256:9f2c...:brain",
       "kind": "brain",
-      "subject": "axolotl",
+      "subject": "keystone",
       "producer": "vant horcrux create 0.4.1",
       "at": "2026-12-05T21:40:00Z",
       "payload": {
         "sha256": "9f2c...",
         "mediaType": "image/svg+xml",
-        "location": "axolotl/brain.svg"
+        "location": "keystone/boot/keystone-p_<password>.svg"
       },
       "meta": { "password": "yes", "bytes": 48213 },
       "refs": [ { "rel": "derived-from", "id": "sha256:11ab...:transcript" } ]
@@ -134,17 +137,30 @@ Moving a record between tiers is a **re-declaration** - re-put under the new tie
 
 Any directory under `.this/` that is not a tier and not the manifest is a **namespace**: a producer's own convention, contained.
 
-    .this/axolotl/      a vant brain: brain.svg, identity.md, scope.md, guidance.md, chain.md
+    .this/keystone/       a vant brain: identity.md, guidance.md, scope.md, chain.md, boot/
     .this/cursorrules/  a tool's rules, in that tool's format
     .this/memory-bank/  another tool's memory, in its format
 
 The spec does not validate what is inside a namespace. It only requires that namespaces are directories, that they are not named after a tier, and that a namespace which produces records declares its kind in `this.json`.
 
+### 9.1 Two modes: data and artifact
+
+A namespace holds two kinds of thing, and the difference is a directory, not a format:
+
+| mode | where | what it is | record |
+| --- | --- | --- | --- |
+| **data** | anywhere in the namespace | flat files a human or agent reads and edits - identity, guidance, scope, a transcript, a prompt library | optional |
+| **artifact** | `<namespace>/boot/` | one opaque bundle a tool produced - a horcrux SVG, a zip, a tarball, a database dump | **required** |
+
+`boot/` is one level below the namespace root, the same place vant puts a brain's boot horcrux (`models/public/<brain>/boot/`), so a vant brain and a `.this` namespace agree about where the artifact goes without either learning a new convention.
+
+Data needs no record because it is readable: a diff shows what changed, and a human can review it. An artifact is opaque, so its record is the only thing that can say what it is, what produced it, and whether the bytes are still the bytes. That is the whole reason the record layer exists, and it is why L3 requires a record for every artifact and none for data.
+
 ## 10. Tombstones
 
 A content-addressed store has no version history, so deletion cannot be a new version of anything. Deletion is a record:
 
-    { "id": "sha256:...:tombstone", "kind": "tombstone", "subject": "axolotl",
+    { "id": "sha256:...:tombstone", "kind": "tombstone", "subject": "keystone",
       "at": "...", "reason": "superseded by axolotl-2" }
 
 `tombstone` is a reserved kind and every tree at L3 declares it. A subject with a tombstone is deleted; a subject that is merely absent is **unresolved**, which is a different fact and must not be reported as deletion. Silence is not a deletion - it is a bug that looks like one.
@@ -202,7 +218,7 @@ That is L1 and it is complete. To declare what the tree holds:
     { "spec": "3.0.0", "kinds": { "release": { "purpose": "a published artifact" } } }
     JSON
 
-To record something, put a record under a tier and verify its hash. To read a tree, read the manifest first, then the tiers, then the namespaces.
+To record an artifact, put it under `<namespace>/boot/`, write its record under a tier, and verify the hash. To read a tree, read the manifest first, then the tiers, then the namespaces.
 
 ## 18. Open questions
 

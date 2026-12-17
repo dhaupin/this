@@ -24,6 +24,12 @@ The container answers "where does context live". It does not answer "what does t
 
 Why now: railyard is building lanes for publish, data, money and memory (`dhaupin/railyard`, `labs/prd-platform-lanes.md` section 10), and every lane was about to invent its own receipt. The horcrux is the first real record - an encrypted brain with a producer, a time and a payload - and it already lives in a `.this/` folder with no way to say so.
 
+## 2.5 Two modes: data and artifact
+
+A namespace holds both, and the difference is a directory rather than a format. **Data** is flat and readable - identity, guidance, scope, a transcript - and needs no record, because a diff shows what changed. **Artifact** is an opaque bundle in `<namespace>/boot/` - a horcrux, a zip, a tarball, a dump - and needs a record, because nothing else can say what it is or prove the bytes are still the bytes.
+
+`boot/` is deliberately the same place vant puts a brain's boot horcrux (`models/public/<brain>/boot/`), so a vant brain dropped into `.this/` keeps its own convention and gains a record without being reorganized.
+
 ## 3. The reconciliation: tiers and namespaces
 
 v0.2.0 has **namespaces** (one directory per tool). The record layer needs **tiers** (who may read it). They are different axes and both are needed, so the rule is:

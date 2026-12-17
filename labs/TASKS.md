@@ -12,9 +12,9 @@ The naming is settled and checked rather than assumed. The directory is `.this/`
 
 ### Tasks
 
-- [ ] v0.3.0 draft of `SPEC.md`: manifest, record, lifecycle, tombstone, v0.2 compatibility rule
+- [ ] SPEC 3.0: data/artifact modes and the `boot/` convention (written; needs the first artifact): manifest, record, lifecycle, tombstone, v0.2 compatibility rule
 - [ ] `this.json` schema + `kinds/` schemas, with one fixture that refuses an undeclared kind
-- [ ] describe this repo's own `.this/axolotl/brain.svg` as the first `brain` record, verified by hash
+- [ ] generate `.this/keystone/boot/keystone-p_truearch.svg` with vant, then describe it as the first `brain` record and verify its hash
 - [ ] tombstone record shape, with a test that a deleted subject is not silent
 - [ ] `this-core` package: validator and resolver, so adopters do not reimplement the grammar
 - [ ] railyard adoption: `this.put/get/resolve`, and one test that every lane record is describable
