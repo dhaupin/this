@@ -198,3 +198,23 @@ Six decisions, taken with the intent that this spec is infrastructure rather tha
 **Snapshot lint (SPEC 9.2).** We lint `snapshot.json`, we do not own it. Minimum fields, producer's business beyond that, and a platform or operator that wants a stricter schema adopts one. If you do not want to lint, do not use it.
 
 **Still open.** Who writes the record when vant's horcrux already carries metadata inside the SVG - TBA, because it is a subspec and a can of worms, and the spec's only claim there is the lint. And whether CAS belongs in vant's write path: that needs a conversation, and a PR to vant's axolotl honing support is allowed and probably overdue.
+
+## 14. tresridge as the sanity frame
+
+`tresridge` is the family's relation standard: one edge grammar, one resolver. The `refs` grammar in this spec (§11) is an instance of it - `{ rel, id }` is a `.tres` edge with a name - so the resolver belongs to tresridge, not to `.this`. That is the same division as everywhere else in this spec: the spec defines the shape, the primitive implements it.
+
+**What a CI frame would check.** A `tresridge lint .this/` is the natural home for every refusal this spec has written down, because they are all edges or identities:
+
+| check | refusal | why it needs a resolver |
+| --- | --- | --- |
+| a `refs` target does not exist | `this_ref_unresolved` | only resolution knows |
+| a cascade or ref cycle | `this_cascade_cycle`, `this_ref_cycle` | a cycle is a graph property |
+| two records share one id | `this_duplicate_id` | identity is content-addressed, so duplicates are cheap to detect and fatal |
+| a blessed record points into `staging/` | `this_ref_staging` | needs tier knowledge, which tresridge gets from the manifest |
+| a payload no longer matches its hash | `this_stale` | recompute, compare |
+| a record has no owner in a hierarchy | `this_unowned` | nearest-declaring-`.this/` is a graph walk |
+| a shard is unreachable | `this_shard_unreachable` | resolution, by definition |
+
+**Why this is good for tresridge too.** `.this` is the consumer tresridge has been missing: a real tree with adversarial cases - aliases, shards, cascade, staging, immutable snapshots - instead of synthetic fixtures. Every edge case this spec invents becomes a test tresridge either handles or must. The two grow together, and neither has to invent a use case for the other.
+
+**The boundary.** tresridge validates edges and identities; it does not validate schemas (that is the dialect engine and the kind's JSON Schema) and it does not own the record. A lint that starts deciding what a record *means* has stopped being a resolver.
