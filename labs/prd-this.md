@@ -103,6 +103,34 @@ No binding, package, module or import may be named `this`: it is a keyword in Ja
 - **memstruct** - the merge contract: two records about the same subject merge by memstruct's contract, so a merge rule exists once.
 - **govstruct** - the compliance surface: a tree's `.this/` is validated by the family's existing doctor, not by a second one.
 
+## 8.5 Proposal: a fourth tier, `staging`
+
+The family has been doing `<namespace>/<tier>` for a while, and `local/` was added to packstruct and vant for developer separation. The question is whether `staging/` earns a place beside public, private and local.
+
+What each tier answers today:
+
+- `public` - who may read: anyone
+- `private` - who may read: the tree's collaborators
+- `local` - who may read: this machine, and it is not committed
+
+All three answer **audience**. `staging` would answer **readiness**. That is the tension and it is worth naming rather than pretending a fourth tier is the same axis.
+
+**The case for.** A landing pond for whatever workflow an operator runs: a candidate bundle awaiting promotion, a brain mid-edit a collaborator needs to see, a CI artifact that must be visible but must not be blessed. Without it that work either pollutes `private` - where every change is supposed to be a record with a tombstone - or hides in `local`, where nobody can see it and nothing is audited. Enterprise operators want the middle: shared, visible, explicitly disposable.
+
+**The case against.** A fourth tier makes the axis mixed, and mixed axes are how a spec grows a second vocabulary for the same question. `private/` already tolerates work in progress; `staging/` risks becoming a second `private` with a different name.
+
+**Recommendation: add it, with three rules that make the mixed axis honest.**
+
+1. `staging/` is committed and readable by collaborators. It is shared, not local.
+2. `staging/` is ephemeral: anything in it may be replaced without a tombstone. `private/` and `public/` have a history contract; staging does not. That is the whole difference, and it is a difference worth a directory.
+3. **Nothing published may reference staging.** A `public/` record whose `refs` point into `staging/` is refused (`this_ref_staging`), because a published artifact must not depend on a landing pond.
+
+Promotion is the existing law: re-declare into the target tier, then delete the staging copy - no tombstone, per rule 2.
+
+**Cost, stated plainly.** A tier is a dialect. packstruct and vant have to add it in lockstep or the family ends up with three spellings of one idea, which is worse than the three tiers we have. This spec should write the rule, not lead alone: packstruct adds the root, vant adds the boot target, railyard's `state.json` learns the tier, and then this repo adopts it. Doing it in any other order produces a spec that no tree can follow.
+
+**Open part.** Is staging per-namespace or tree-wide? The nesting law says tree-wide with namespaces inside: `.this/staging/<namespace>/boot/`. That keeps the path reading the same way at every tier.
+
 ## 9. Open questions
 
 1. **Do tiers nest namespaces, or sit beside them?** The sketch above has both at the root. Nesting (`private/axolotl/`) makes the audience structural; sitting beside makes the producer structural. Leaning beside, because a namespace is a tool's business and a tier is the tree's.

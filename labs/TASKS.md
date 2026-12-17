@@ -18,4 +18,6 @@ The naming is settled and checked rather than assumed. The directory is `.this/`
 - [ ] tombstone record shape, with a test that a deleted subject is not silent
 - [ ] `this-core` package: validator and resolver, so adopters do not reimplement the grammar
 - [ ] railyard adoption: `this.put/get/resolve`, and one test that every lane record is describable
+- [ ] decide the staging tier family-wide: this spec writes the rule, packstruct adds the root, vant adds the boot target, railyard learns it in `state.json`
+- [ ] `this_ref_staging` refusal: a published record may not point into `staging/`, with a fixture that tries
 - [ ] decide the five open questions in the PRD (tier/namespace nesting, v0.2 default tier, who writes `local/`, manifest version semantics, public provenance budget)
