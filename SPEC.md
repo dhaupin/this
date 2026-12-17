@@ -157,6 +157,26 @@ The reason to have `staging/` at all is that people need to test against product
 
 A landing pond is only useful if work can land in it without stepping on work already there. The family already runs this flow on branches - `staging` is a fast-forward mirror of `main`, a tag drives the ladder, and a change reaches `main` through a pull request rather than a push. `staging/` the tier is the same flow applied to artifacts, and the spec defines its **properties**, not its tooling, so a tree can implement it with GitHub, with a script, or with an agent that follows the rules.
 
+### 8.3 Branches live inside staging
+
+Nothing is written to `staging/` directly. A change is proposed on a **branch** - `.this/staging/<branch>/<namespace>/` - and only reaches the pond by being merged into it. The base branch is `main`, and `staging/main/` is the admitted line: the family's own `staging` branch is a fast-forward mirror of `main`, and this is that relationship written as a path.
+
+    .this/staging/
+      main/keystone/          the admitted line; advanced only by a merge
+      keystone-v2/keystone/   a proposal; written by its author
+
+**Why inside staging rather than a fifth root.** A branch is staging-tier material by nature: shared, visible, unapproved, and disposable. Giving it its own root would duplicate staging's rules under a new name - committed, ephemeral, no tombstone - and would add a fifth dialect that vant and packstruct would have to carry. One tier with a branch dimension is one thing to implement; two roots is two.
+
+The one condition that would reverse this: if branches ever need a **different audience** than staging - per-tenant branches, a partner who may read a branch but not the pond - then a branch is no longer staging-tier material and a separate root earns its keep. Until then, nesting is the cheaper and more honest shape.
+
+**Rules.**
+
+- A write targets `.this/staging/<branch>/`, never `.this/staging/main/`. A direct write to `main` is refused (`this_branch_write_main`).
+- `main` advances by merge only, and the merge is a fast-forward when it can be: the admitted line never rewrites history it already published.
+- A branch is named in `[a-z0-9][a-z0-9._-]*` and may not take a reserved name: `main`, `public`, `private`, `local`, `staging`, `boot`.
+- A branch is deleted after promotion. A branch that survives its promotion is a second pond.
+- `put --if-match` applies per branch, so two people on one branch still cannot clobber each other (§8.2).
+
 **Ingress is singular and reviewable.** A change enters `staging/` as a reviewable unit - a pull request, a patch, a `this.put` with a declared intent - never as a direct write to a file someone else is holding. The unit is what gets approved, so it must be something a person can read before it lands.
 
 **A gate runs before admission.** CI, a validator, a doctor, whatever the tree has: the change is admitted only if it passes, and a failing change does not sit in staging pretending to be landed. `staging/` is not a queue of unverified work; it is the place verified work waits.

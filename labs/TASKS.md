@@ -26,6 +26,8 @@ The naming is settled and checked rather than assumed. The directory is `.this/`
 - [ ] staging sandbox obligations: a doctor check per adopter (read-only prod access declared, promotion sanitization step present, fail-closed flag)
 - [ ] staging flow: `put --if-match <sha256>` with `this_stale_write`, so a stale writer is refused instead of clobbering
 - [ ] staging flow: promotion requires a green gate and empties staging; a permanently full staging is refused
+- [ ] branches: `this_branch_write_main` refusal and reserved branch names, with a fixture that writes to `main` and must fail
+- [ ] branches: fast-forward merge into `staging/main/`, branch deleted on promotion
 - [ ] decide the five open questions in the PRD (tier/namespace nesting, v0.2 default tier, who writes `local/`, manifest version semantics, public provenance budget)
 
 ## 2026-12-05 - staging is a tier, not a convention
@@ -51,3 +53,11 @@ Staging needs a flow, not just a folder. The family already runs one on branches
 The checkable rule is no clobbering: a write declares the hash it expects to replace, and a stale writer is refused as `this_stale_write` instead of overwriting a collaborator's work. That turns "don't clobber" from a politeness into a refusal.
 
 Where a tree uses GitHub the mapping is a staging branch with PRs, CI and no force-push. The tier and the branch are two implementations of one flow, and a tree running both should keep them saying the same thing.
+
+## 2026-12-05 - branches nest inside staging
+
+Nothing writes staging directly any more: a change is proposed on `.this/staging/<branch>/` and merged into `staging/main/`, the admitted line that advances by fast-forward only - the family's own staging-is-a-mirror-of-main relationship written as a path.
+
+A fifth root (`.this/branches/`) was considered and rejected. A branch is staging-tier material by nature - shared, visible, unapproved, disposable - so a separate root would duplicate the tier's rules under a new name and add a fifth dialect that vant and packstruct would have to carry. One tier with a branch dimension is one thing to implement; two roots is two.
+
+The condition that would reverse the decision is an audience difference, not a workflow difference: per-tenant branches, or a partner who may read a branch but not the pond.
