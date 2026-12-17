@@ -477,6 +477,20 @@ Every refusal is a named code, and a code exists here before it is thrown.
 | `this_escalation_scope` | an escalation names a scope the tree does not declare |
 | `this_unsatisfied` | a declared obligation is not met |
 
+### 18.1 The doctor
+
+Conformance (§0) is "a doctor reports zero refusals", so the doctor is part of the contract, not an implementation detail.
+
+    this doctor [path] [--json]
+
+- **Input:** a tree, or the current directory. It reads the manifest first and stops if the manifest itself is invalid (`this_schema_invalid`), because every later check depends on it.
+- **Output:** every refusal it finds, as `{ code, where, detail }`. A code is only ever one from this index; a doctor that invents one is not a doctor.
+- **Exit:** `0` when zero refusals, `1` when one or more, `2` when the tree cannot be read at all. `2` is not a conformance result - it means the doctor could not answer.
+- **Order:** deterministic. Manifest, then states, then records, then refs, then receipts and tombstones. Two runs on an unchanged tree print the same bytes, so a diff means a change.
+- **Scope:** the doctor reports. It does not repair, migrate or promote. A doctor that fixes things is a forge.
+
+An adopter may add refusals in a dialect or a profile; it may not remove one, and it must name every addition in its own index so `this doctor` output stays greppable.
+
 ## 19. Non-goals
 
 - Not a package registry, not a server, not a service, not a vendor.
