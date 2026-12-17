@@ -176,3 +176,9 @@ Also confirmed: no conformance ladder anywhere in v3. Any remaining L1 language 
 `SPEC.md` is now the v3 document: 20 sections, four states, five types, scale/taxonomy/nodes, records, receipts, tombstones, snapshots, aliases, dialects, forges, a 28-code refusal index, and the registry and secrets declared open rather than left silent. No conformance ladder, no migrations, no compatibility clause, no tier vocabulary.
 
 `labs/prd-this.md` is rewritten as the current design record - problem, answer, the decisions with their reasons, the colleagues and what each owns, the open list, and the milestone. `labs/build-plan.md` gains the v3 workstream table (W1-W11) with owners and exit criteria. `labs/v3-rewrite-brief.md` keeps the mandate and the scale/taxonomy/node model. `labs/review-3.0.md` stays as history: its findings are what the rewrite answered.
+
+## 2026-12-05 - circle-back designs: registry, secrets, permissions
+
+`labs/design-circlebacks.md` holds proposals for the three that block the rest. The registry's core idea is that **identity is derived and names are claimed**: every `.this/` has a content-root identity from birth (`this:sha256:<root>`), so a stranger's folder is referenceable before anyone names it, and a name is a claim record mapping `@scope/name` to that identity with a checkable proof. The registry itself is an ordered, hash-chained claim list - a file, a repository or a service - never something the spec hosts. Collision is first-claim-wins per registry; an unnamed tree reports as `this:unclaimed` rather than invisible; a tree whose root drifts from its claim is `this_identity_drift`.
+
+Secrets get a reference shape, not a store: three kinds (`env`, `file`, `provider`), a lint refusal for a value-shaped secret, and an honest note that detection will not catch everything. Permissions get an approval record for promotion and an escalation record with a scope and an expiry that is checked at use rather than at creation.
