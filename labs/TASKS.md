@@ -127,3 +127,13 @@ The enterprise scope is now written down as a tension rather than a feature list
 Written down as law 9: a consumer adopts the spec, the spec does not adopt a consumer's shape. railyard, monoforge, coreforge and Creadev adopt `.this`. Catering is allowed when it makes the space more solid, efficient, transparent or flexible for everyone, and refused when it exists to spare one consumer a change. The test is one question: does this make the spec better for every adopter, or only for this one? If only for this one, it is a dialect, a record kind, or a govstruct profile - which exist so the spec does not have to bend.
 
 Which settles railyard's three tiers: that is W8's work to move, not a reason to drop `staging`, and the alias rule, the migration lane and the dialect engine already make the move cheap.
+
+## 2026-12-05 - the 3.0 review, before the lock
+
+Read the spec end to end looking for edges, gaps and thought bugs, and found twenty. Seven are blocking because the document contradicts itself: records have three incompatible paths (5, 8.3, 9.2, 9.3), L1 cannot coexist with law 6, 8.2 and 8.3 are interleaved, a tombstone cannot be a record (payload is required and the id derives from payload bytes), a receipt does not satisfy the record shape, law 4 still says the tier is an audience while section 8 says staging is readiness, and law 6 predates staging.
+
+Eight more are shapes that cannot be implemented as written: the `.this-alias` pointer file cannot live inside the directory it aliases, `~/.this` in a committed manifest breaks portability, remote shards contradict the no-server posture, clone and re-stamp contradict each other, our own `this.json` declares kinds without schemas while `declare` requires one, the canonical record example carries a `password` field, dialect ids share a namespace with tier names, and `local/` has no entry rule into the promotion ladder.
+
+Five are decisions to make before 3.0 ships: alias adoption versus L1, who applies a migration, whether cascade and sharding are part of the `refs` resolver, which staging obligations are checkable versus declared, and the refusal index that does not exist yet.
+
+Recorded in `labs/review-3.0.md` with the reasoning for each and no fixes - the point was to find the holes before the lock, not to patch them in the same pass.
