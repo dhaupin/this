@@ -24,6 +24,8 @@ The naming is settled and checked rather than assumed. The directory is `.this/`
 - [ ] railyard learns the tier in `state.json`
 - [ ] `this_ref_staging` refusal: a published record may not point into `staging/`, with a fixture that tries
 - [ ] staging sandbox obligations: a doctor check per adopter (read-only prod access declared, promotion sanitization step present, fail-closed flag)
+- [ ] staging flow: `put --if-match <sha256>` with `this_stale_write`, so a stale writer is refused instead of clobbering
+- [ ] staging flow: promotion requires a green gate and empties staging; a permanently full staging is refused
 - [ ] decide the five open questions in the PRD (tier/namespace nesting, v0.2 default tier, who writes `local/`, manifest version semantics, public provenance budget)
 
 ## 2026-12-05 - staging is a tier, not a convention
@@ -41,3 +43,11 @@ The tier exists so people can test against production-like systems without riski
 SPEC 3.0 section 8.1 states five obligations: production access from staging is scoped and read-only by default; promotion sanitizes secrets and personal data as a distinct step; failure is fail-closed; every staging artifact carries provenance; and nothing blessed may reference the pond. It also names the anti-patterns a doctor can refuse - staging that writes to production, a production secret in `meta`, promotion by `git mv`, a public payload copied out of staging unchecked.
 
 The spec does not define a sandbox, a credential model or a redaction engine. A spec that owns those becomes a framework nobody can implement twice.
+
+## 2026-12-05 - the staging flow
+
+Staging needs a flow, not just a folder. The family already runs one on branches - staging is a fast-forward mirror of main, a tag drives the ladder, changes reach main through a PR. SPEC 3.0 section 8.2 applies that flow to artifacts and defines properties rather than tooling: singular reviewable ingress, a gate before admission, approval independent of authorship, rebase-not-force, and promotion that empties the pond.
+
+The checkable rule is no clobbering: a write declares the hash it expects to replace, and a stale writer is refused as `this_stale_write` instead of overwriting a collaborator's work. That turns "don't clobber" from a politeness into a refusal.
+
+Where a tree uses GitHub the mapping is a staging branch with PRs, CI and no force-push. The tier and the branch are two implementations of one flow, and a tree running both should keep them saying the same thing.

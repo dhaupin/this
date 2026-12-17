@@ -153,6 +153,27 @@ The reason to have `staging/` at all is that people need to test against product
 
 **Anti-patterns, named so they are refusable.** Staging that writes to production. Staging that holds a production secret in `meta`. Promotion that is a `git mv` with no sanitization step. A `public/` record whose payload was copied out of staging without a check. Each of these is a decision someone made once and then forgot, and each is the kind of thing a doctor can refuse.
 
+### 8.2 The staging flow
+
+A landing pond is only useful if work can land in it without stepping on work already there. The family already runs this flow on branches - `staging` is a fast-forward mirror of `main`, a tag drives the ladder, and a change reaches `main` through a pull request rather than a push. `staging/` the tier is the same flow applied to artifacts, and the spec defines its **properties**, not its tooling, so a tree can implement it with GitHub, with a script, or with an agent that follows the rules.
+
+**Ingress is singular and reviewable.** A change enters `staging/` as a reviewable unit - a pull request, a patch, a `this.put` with a declared intent - never as a direct write to a file someone else is holding. The unit is what gets approved, so it must be something a person can read before it lands.
+
+**A gate runs before admission.** CI, a validator, a doctor, whatever the tree has: the change is admitted only if it passes, and a failing change does not sit in staging pretending to be landed. `staging/` is not a queue of unverified work; it is the place verified work waits.
+
+**Approval is independent of authorship.** The spec does not fix how many approvals or who gives them. It requires that the approver is not the author, and that the approval is recorded - an artifact that arrived because "it was fine" is a draft nobody vouched for.
+
+**Others rebase; nobody force-pushes; nobody clobbers.** Two properties make this checkable rather than aspirational:
+
+- **No clobbering.** A write to `staging/` declares the hash it expects to replace (`put --if-match <sha256>`). If the artifact changed since the writer looked, the write is refused as `this_stale_write` instead of overwriting a collaborator's work. A stale writer loses; a fresh one proceeds.
+- **No force.** Replacing an artifact another person is working from requires a new reviewable unit, not an overwrite. History in staging is short, but it is not nothing: a change that is not in the flow is invisible, and invisibility is how a teammate loses an afternoon.
+
+**Realization promotes, and promotion empties.** When staging is stable - green gate, no in-flight conflicts, nothing half-landed - the change is promoted to `public/`, `private/` and/or `local/` by the §8 ladder: re-declare into the target tier, sanitize per §8.1, then delete the staging copy. `staging/` ends empty or holding only the next candidate; a staging that is permanently full is a second `private` with a worse name.
+
+**Mapping to a branch model.** Where a tree uses GitHub, the natural mapping is a `staging` branch, pull requests into it, CI on the PR, approval required, and no force-push protection - the same rules the family's own repositories already run. The tier and the branch are two implementations of one flow, and a tree that runs both should keep them saying the same thing.
+
+**Anti-patterns.** A direct push to `staging/`. A force-write over an in-flight artifact. A promotion with a red gate. A staging area that is really a second main. Each is refusable by a doctor, and each is the shape a shortcut takes when someone is in a hurry.
+
 **`staging/` is ephemeral: no tombstone is owed.** `public/` and `private/` have a history contract; staging does not. That is the whole difference, and it is why the tier is worth a directory rather than a convention.
 
 A tier contains namespaces. `public/keystone/` and `private/keystone/` are two namespaces with one name and two audiences, which is deliberate: the same producer can publish a sanitized brain and keep the engineering one.
