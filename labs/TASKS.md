@@ -171,3 +171,8 @@ Two decisions and one architecture note. **Snapshots come back as a fifth type**
 Validation splits: govstruct owns the taxonomy and scale declarations, tresridge owns the nodes and edges. Neither defines the shape; this spec does.
 
 Also confirmed: no conformance ladder anywhere in v3. Any remaining L1 language is 2.0 residue.
+## 2026-12-05 - SPEC 3.0 written from scratch, labs rewritten
+
+`SPEC.md` is now the v3 document: 20 sections, four states, five types, scale/taxonomy/nodes, records, receipts, tombstones, snapshots, aliases, dialects, forges, a 28-code refusal index, and the registry and secrets declared open rather than left silent. No conformance ladder, no migrations, no compatibility clause, no tier vocabulary.
+
+`labs/prd-this.md` is rewritten as the current design record - problem, answer, the decisions with their reasons, the colleagues and what each owns, the open list, and the milestone. `labs/build-plan.md` gains the v3 workstream table (W1-W11) with owners and exit criteria. `labs/v3-rewrite-brief.md` keeps the mandate and the scale/taxonomy/node model. `labs/review-3.0.md` stays as history: its findings are what the rewrite answered.

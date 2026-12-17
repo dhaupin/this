@@ -149,3 +149,21 @@ If any of the eight workstreams cannot contribute to that milestone, it is not p
 - **Q7** - compare-and-swap in vant's write path. Proposed: `--if-match`, since `horcrux verify` already anchors. Needs vant's write path to have one entry point.
 
 Neither blocks W1, W2, W3, W4, W6, W7, W8, or the read half of W5.
+
+## v3 workstreams (supersedes the list above)
+
+| # | workstream | owner | exit |
+| --- | --- | --- | --- |
+| W1 | SPEC 3.0.0 freeze: refusal index reconciled, `kinds/` schemas, root `AGENTS.md` | `dhaupin/this` | every refusal in the spec is in the index and vice versa |
+| W2 | `this-core`: manifest, put/resolve/verify, the verbs | `this-core` | a drifted payload fails `this_stale`; a write to `staging/main` fails `this_branch_write_main` |
+| W3 | tresridge: nodes and edges across three ridges | `tresridge` | one ridge failing cannot report the others as pass |
+| W4 | govstruct: taxonomy and scale profiles | `govstruct` | a profile forbidding `public/` is enforced; a loosening profile is refused at load |
+| W5 | vant: `--record`, `--if-match`, state targets, `.this/` read path | `vant` | a create with `--record` verifies; a stale `--if-match` refuses |
+| W6 | packstruct: states, reserved names, merge-on-stamp | `packstruct` | a stamp cannot destroy a record; a state name as a namespace is refused |
+| W7 | synmergia: adopt by alias | `synmergia` | conformant without moving a file; the record verifies |
+| W8 | railyard: `this.*` verbs, lane receipts as records, four states | `railyard` | a lane run leaves a verifying record; a tampered record is stale |
+| W9 | forges: origin and recipe records, stamp/clone/move/fork | `this` + each forge | a stamped fixture verifies offline; a second stamp is a no-op |
+| W10 | registry (open) | `this` | names resolve; collisions are detected |
+| W11 | secrets (open) | `this` | a reference resolves; a secret in a record is refused |
+
+Order: W1 first (everything builds against frozen text), then W2, then W3 and W7 in parallel, then the rest. W5's write half waits on the vant conversation.
