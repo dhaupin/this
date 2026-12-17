@@ -29,6 +29,8 @@ A `.this/` directory is a project's context and its record store in one place. T
 
 It exists because the agent landscape is messy. Every tool brings a convention: `.cursorrules`, `.clinerules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md`, `memory-bank/`, and hundreds more. The specification does not try to converge them. It **contains** them: the mess happens inside `.this/`, in namespaces, instead of scattered across the project root.
 
+`.this` is four things at once, and the four explain every rule in this document. It is a **lens**: it describes a tree without moving it, so adopting it costs a symlink rather than a refactor (§9.3). It is a **sanity check**: a record whose payload drifted is stale and says so, and a capture is immutable because evidence that can change is not evidence. It is an **interop surface**: any tool can read a tier and a namespace without knowing which tool wrote them. And it is a **random spot for your metadata** - literally whatever a project needs to keep, for any kind of project, a repository or a dataset or a game mod or a brain.
+
 3.0 adds the second job. A project with a published package, a database, a subscription and an agent brain has four things worth describing, and before 3.0 each one grew its own shape. A record is one shape for all of them.
 
 ## 2. Design laws
