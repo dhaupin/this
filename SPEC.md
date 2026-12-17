@@ -139,9 +139,9 @@ Moving a record between tiers is a **re-declaration** - re-put under the new tie
 
 A directory inside a tier is a **namespace**: a producer's own convention, contained. Nothing sits at the `.this/` root except `this.json` and the tiers.
 
-    .this/keystone/       a vant brain: identity.md, guidance.md, scope.md, chain.md, boot/
-    .this/cursorrules/  a tool's rules, in that tool's format
-    .this/memory-bank/  another tool's memory, in its format
+    .this/private/keystone/   a vant brain: identity.md, guidance.md, scope.md, chain.md, boot/
+    .this/public/cursorrules/      a tool's rules, in that tool's format
+    .this/private/memory-bank/     another tool's memory, in its format
 
 The spec does not validate what is inside a namespace. It only requires that namespaces are directories, that they are not named after a tier, and that a namespace which produces records declares its kind in `this.json`.
 
