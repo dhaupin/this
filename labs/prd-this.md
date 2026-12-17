@@ -250,3 +250,15 @@ The ambition is stated plainly so the build plan can be judged against it: this 
 The tension is the whole design problem, and the resolution already used throughout this spec is the same one: **the spec owns the boundary, the adopter owns the enforcement.** Conformance levels (L1/L2/L3) let a hobby tree stop at a container while an enterprise tree runs receipts, profiles, migrations and forges. Nothing in the spec requires a server, a service or a vendor; everything it asks for is a file, a hash and a refusal.
 
 What that means for the remaining work, without prescribing it: every enterprise concern that arrives has to land as either a record kind, a manifest field, a refusal, or a profile (govstruct) - and if it needs none of those, it does not belong in the spec.
+
+## 17. Adoption direction
+
+The direction is one-way, and it is worth writing down because the opposite is how a spec dies: railyard, monoforge, coreforge and Creadev adopt `.this`. The spec does not adopt their shapes.
+
+That is not arrogance, it is the only arrangement that keeps a spec a spec. A spec that changes per consumer is a configuration file with extra steps, and the third consumer discovers there is no contract at all. The consumers get a better deal from a spec that holds: one grammar, one set of refusals, one thing to implement, and no need to ask permission before writing code.
+
+**What catering means, and what it does not.** Catering is welcome when it makes the space more solid, efficient, transparent or flexible for everyone - a clearer refusal, a cheaper resolution, a stricter schema, a shorter path to adoption. It is refused when it exists to spare one consumer a change. The test is one question: *does this make the spec better for every adopter, or only for this one?* If it is only for this one, it is a dialect (§4.1), a record kind, or a govstruct profile - all of which exist precisely so the spec does not have to bend.
+
+**What this says about railyard's three tiers.** railyard declares `public`, `private`, `local`; this spec declares four. railyard is not wrong to have shipped that, and it is not a reason to drop `staging`. It is railyard's workstream (W8) to move, and the spec's job is to make the move cheap - which the alias rule (§9.3), the migration lane (§14.1) and the dialect engine (§4.1) already do.
+
+**The failure mode this prevents.** The first consumer asks for a small exception. The second asks for the opposite exception. The spec now contains both, and a third consumer cannot implement it without reading two histories. Every family has one of these somewhere; this one is not going to be it.

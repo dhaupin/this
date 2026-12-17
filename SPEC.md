@@ -44,7 +44,8 @@ It exists because the agent landscape is messy. Every tool brings a convention: 
 6. **A namespace is a producer, a tier is an audience, and the tier contains the namespace.** Nothing lives at the `.this/` root but the manifest: every file is in `public/`, `private/` or `local/`, so the first question a reader asks is answered by the path.
 7. **A capture is immutable.** `boot/` is live and may change; `snapshots/` is history and may not. A capture that can be edited is not evidence.
 8. **Data is readable, artifacts are opaque.** A namespace holds both, and the difference is a directory: flat files are data a human or agent reads, `boot/` is an artifact a tool produced. An artifact needs a record; data does not.
-9. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
+9. **Adoption is one-way.** A consumer adopts the spec; the spec does not adopt a consumer's shape. Catering is allowed only where the change makes the spec better for every adopter - and a change that serves one tree is that tree's dialect or profile, not a spec change.
+10. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
 
 ## 3. Conformance levels
 

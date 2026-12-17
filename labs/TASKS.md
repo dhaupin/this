@@ -121,3 +121,9 @@ Offline verification is the point: origin and recipe carry hashes, so a tree pro
 A read-only pass over railyard found nine edges, none solved here: its `state.json` declares three tiers against this spec's four; "staging" is already a directory name (`coreforge-staging/`) and now collides in prose with the tier; its hash-chained `mounts/ledger.json` is the same shape as a receipt chain but runtime and gitignored; `boot: {}` on every mount is a third use of the word; railyard throws `railyard_*` where this spec throws `this_*`; railyard is the process that drives stamps, so the one-writer rule needs an answer for "the router drove the forge"; and the door has no `.this` surface at all.
 
 The enterprise scope is now written down as a tension rather than a feature list: ISO regimes, audits, traces, mesh, travelers, accountability and governance, against adoption by a rando project with a symlink. The resolution is the one already used throughout - the spec owns the boundary, the adopter owns the enforcement - and the test for anything new is whether it lands as a record kind, a manifest field, a refusal, or a govstruct profile. If it needs none of those, it does not belong in the spec.
+
+## 2026-12-05 - adoption is one-way
+
+Written down as law 9: a consumer adopts the spec, the spec does not adopt a consumer's shape. railyard, monoforge, coreforge and Creadev adopt `.this`. Catering is allowed when it makes the space more solid, efficient, transparent or flexible for everyone, and refused when it exists to spare one consumer a change. The test is one question: does this make the spec better for every adopter, or only for this one? If only for this one, it is a dialect, a record kind, or a govstruct profile - which exist so the spec does not have to bend.
+
+Which settles railyard's three tiers: that is W8's work to move, not a reason to drop `staging`, and the alias rule, the migration lane and the dialect engine already make the move cheap.
