@@ -214,7 +214,13 @@ Nobody moves their files for an untested folder. An alias lets `.this/` describe
 - **Provenance records the hop.** A record written through an alias names the target in `meta.alias`.
 - The pointer form sits **beside** the aliased name (`keystone.this-alias`), never inside it - the alias occupies the path it names.
 
-**Evidence aliases.** A tree may point at evidence it does not own - a build log, an audit export, a test report - with the same alias shape. The results folder itself is out of scope; the link is not.
+**Evidence aliases.** A tree may point at evidence it does not own - a build log, an audit export, a test report - with the same alias shape. The results folder itself is out of scope; the link is not. An evidence link carries its own fields, so a reader knows what it proves without opening the target:
+
+    "meta": { "evidence": { "what": "build log for release 1.9.0",
+                            "sha256": "<hash of the target, when known>",
+                            "expires": "2027-01-01T00:00:00Z" } }
+
+`what` is required - an evidence link that does not say what it proves is a path. `sha256` is optional because a log may still be being written; `expires` is optional because some evidence is permanent.
 
 ## 12. Scale, taxonomy, nodes
 
@@ -236,7 +242,11 @@ Everything that looked like a separate feature is an instance of those four:
 | remote or virtualized store | node addressing (alias, path, URI) |
 | traveler or ISO trace | nodes, edges and receipts |
 
-**Resolution order** is local first, then declared groups, then declared nodes in order. An unreachable node is `this_node_unresolved` and never silently empty, because "no records" and "could not look" are different answers. A scale that declares children may not cycle (`this_scale_cycle`). A taxonomy that names a state is refused (`this_taxonomy_invalid`), because a group is not a place.
+**Resolution order** is local first, then declared groups, then declared nodes in order. An unreachable node is `this_node_unresolved` and never silently empty, because "no records" and "could not look" are different answers.
+
+**Canonical is by hash, not by node.** Two nodes holding one subject are not a conflict to resolve: the payload hash decides. A node that returns bytes which do not match `payload.sha256` is `this_stale`, and the tree keeps the copy that verifies. No node is authoritative - the hash is. That is what makes remote and virtualized stores safe to add: trust is in the arithmetic, not in the endpoint.
+
+**No machine paths in a committed manifest.** A cascade entry like `~/.this` is refused (`this_schema_invalid`) in anything committed, because a home path is true on one machine and a lie on every other. Machine-local cascade belongs in `local/`, which is not committed, and a manifest that needs it declares it there. A scale that declares children may not cycle (`this_scale_cycle`). A taxonomy that names a state is refused (`this_taxonomy_invalid`), because a group is not a place.
 
 ## 13. Dialects
 
@@ -252,6 +262,7 @@ A manifest that cannot say "this group speaks a different schema" is a straightj
 - A dialect may **add** kinds and **tighten** a schema. It may not remove a kind or loosen one; loosening is a spec version.
 - Plugins, adapters and connectors identify themselves by dialect id.
 - Dialect ids may not take a reserved word - a state name, `boot`, `snapshots`, `util`, `main` (`this_dialect_reserved`).
+- **Dialect id form.** A core or family dialect is a bare lowercase id (`core`, `vant`, `tresridge`). A third-party dialect must be namespaced: `x-<owner>-<name>`, so a vendor cannot squat a family name and an operator can tell at a glance which ids are ours. Hashes were considered and rejected: an id exists to be read in a manifest by a person at 2am.
 
 ## 14. Forges
 
@@ -402,6 +413,8 @@ A principal is a person, an agent or a service, addressed as a node (§12) and i
 ### 17.3 Permissions
 
 A permission is `<verb>:<scope>`. Verbs: `put`, `promote`, `claim`, `forge`, `approve`, `escalate`, `verify`, `read`, `delete`. A scope is a state, a namespace, or a taxonomy group - never a free string, so a typo cannot widen a grant.
+
+**Where it is enforced.** Two places, and they are different jobs. The **doctor** checks that roles, grants, approvals and escalations are well formed and in date - it can see a grant that expired, and it reports it. **`this-core` enforces on the write path** - it is the only thing that sees the principal at the moment of the `put` or `promote`, so it is the only thing that can refuse `this_permission_denied`. An adopter that routes writes through its own gate may enforce there instead, provided it refuses the same codes: the spec cares that the refusal happens, not which process says it.
 
 ### 17.4 Grants
 

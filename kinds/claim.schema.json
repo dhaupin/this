@@ -21,7 +21,7 @@
     },
     "subject": {
       "type": "string",
-      "minLength": 1
+      "pattern": "^@[a-z0-9][a-z0-9._-]{0,63}/[a-z0-9][a-z0-9._-]{0,63}$"
     },
     "producer": {
       "type": "string",
@@ -65,7 +65,31 @@
           "type": "string"
         },
         "proof": {
-          "type": "object"
+          "type": "object",
+          "required": [
+            "kind"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "kind": {
+              "enum": [
+                "repo",
+                "signed",
+                "hosted",
+                "none"
+              ]
+            },
+            "ref": {
+              "type": "string"
+            },
+            "at": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "signature": {
+              "type": "string"
+            }
+          }
         },
         "supersedes": {
           "type": [

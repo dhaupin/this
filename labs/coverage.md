@@ -18,7 +18,7 @@ Nothing here is allowed to stay TBA silently: an area with no design is a hole i
 | tombstones | SPEC'D | §9 | - |
 | aliases (symlink, pointer, evidence) | SPEC'D | §11 | pointer path shape is final; evidence alias shape is TBA |
 | scale, taxonomy, nodes | SPEC'D | §12 | registry discovery through nodes is TBA |
-| dialects | SPEC'D | §13 | id form (reserved list vs hash) is OPEN |
+| dialects | SPEC'D | §13 | id form settled: bare for family, `x-<owner>-<name>` for third party |
 | forges (stamp, clone, move, fork) | SPEC'D | §14 | fork semantics across states is TBA |
 | registry | SPEC'D | §15 | TBA: subtree claims, index signing, discovery |
 | secrets | SPEC'D | §16 | TBA: secretRef placement, provider adapters |
@@ -46,12 +46,12 @@ Nothing here is allowed to stay TBA silently: an area with no design is a hole i
 | Content root over manifest + records only (proposed) | this | registry §15 |
 | Names unique per registry, not globally (proposed) | this | registry §15 |
 | `secretRef` in `meta` or a top-level field | this | secrets §16 |
-| May a principal approve its own promotion | this | permissions |
+| ~~self-approval~~ settled: no, and an escalation may not be authored by its beneficiary (§17) | this | closed |
 | May an escalation be authored by its beneficiary | this | permissions |
 | Dialect id: reserved list, hash, or namespace | this | dialects §13 |
 | Remote node trust: which copy is canonical | this | nodes §12 |
-| `~/.this` in a committed manifest: allowed or refused | this | nodes §12 |
-| Evidence alias shape | this | aliases §11 |
+| ~~`~/.this` in a manifest~~ settled: refused; machine cascade lives in `local/` (§12) | this | closed |
+| ~~evidence alias shape~~ settled: `meta.evidence { what, sha256?, expires? }` (§11) | this | closed |
 | `kinds/` schemas for our own manifest | this | W1 |
 | Who writes the horcrux record (Q5) | vant | W5 write half |
 | CAS in vant's write path (Q7) | vant | W5 write half |
