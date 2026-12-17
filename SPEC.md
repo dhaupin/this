@@ -83,6 +83,22 @@ Rules:
 - `tiers` may be omitted, in which case the default four apply: `public`, `staging`, `private`, `local`.
 - `resolver` names the edge grammar. `refs` is the only one in 3.0.
 
+### 4.1 The dialect engine
+
+A manifest that cannot say "this tier speaks a different schema" is a straightjacket. 3.0 defines a small dialect engine: an extensible surface that lets a tier, a namespace or a plugin carry its own schemas and versions through the spec without forking it.
+
+    { "dialects": {
+        "core":    { "version": "3.0.0" },
+        "staging": { "version": "3.0.0", "schemas": { "candidate": "kinds/candidate.schema.json" } },
+        "vant":    { "version": ">=0.4", "optional": false } } }
+
+- A dialect is `{ version, schemas?, optional? }`. An unknown id with `optional: false` is refused (`this_dialect_unknown`); `optional: true` is a hint, not a requirement.
+- Versions are semver ranges and are negotiated, not assumed. A mismatch is `this_dialect_version`.
+- Schemas resolve **per tier first, then per tree**. That is how `staging` can require a `candidate` shape that `private` does not, without either tier forking the spec.
+- A dialect may add kinds and may tighten a schema. It may not remove a kind or loosen a schema - loosening is a spec version, not a dialect.
+- Plugins, adapters and connectors identify themselves by dialect id, so a tool can say what it implements and a tree can refuse what it does not have.
+- The engine is deliberately four fields, one resolution order and one refusal per failure. Anything larger becomes a framework, which §8.1 already refuses.
+
 ## 5. The record
 
     {
@@ -127,6 +143,19 @@ A record whose payload is not present locally is still a record: `id` and `paylo
 | verify | the payload still hashes to `payload.sha256`, and the record still matches its schema | `this_stale` |
 
 A tool that writes a record without verifying it has written a claim, not a record.
+
+### 7.1 Receipts
+
+Every state change that matters produces a receipt: who, what, when, from where. A promotion, a merge into `staging/main`, a tombstone, a migration. The receipt is a record (`kind: "receipt"`), so it verifies like anything else and a tree can answer "who blessed this, and when" without a service running.
+
+    { "kind": "receipt", "subject": "keystone", "action": "promote",
+      "from": "staging/keystone-v2", "to": "private", "by": "dhaupin", "at": "..." }
+
+- A promotion without a receipt is refused (`this_receipt_missing`).
+- Receipts are append-only and never edited; a correction is another receipt.
+- A receipt names the hash of what it moved, so the claim and the bytes can be checked against each other.
+
+This is the audit-shaped part of the spec and it is first class from day one rather than a later feature: the question "who put this here" is the one an operator asks first and the one most tools cannot answer.
 
 ## 8. Tiers
 
@@ -291,6 +320,34 @@ A reference from a blessed tier into `staging/` is refused: `this_ref_staging`. 
 
 An edge is not ownership. `derived-from`, `supersedes`, `attached-to` and `cites` are relations, not containment; the spec defines no containment.
 
+### 11.1 Cascade
+
+A `.this/` may declare a parent:
+
+    { "cascade": ["../.this", "~/.this"] }
+
+Resolution walks the chain child-first: the child wins on conflict, the parent supplies what the child does not declare. A cycle is refused (`this_cascade_cycle`). Cascade is how a monorepo shares one glossary while a package keeps its own records without copying the root.
+
+### 11.2 Hierarchy
+
+Cascade is a chain; hierarchy is a tree. A workspace `.this/` may declare children:
+
+    { "children": ["packages/*"] }
+
+Precedence is child, then parent, then grandparent, then the built-in defaults. A record is owned by exactly one `.this/` - the nearest one that declares its kind - so "where does this live" has one answer even in a deeply nested tree. Hierarchy never resolves downward: a parent cannot read a child's records without the child declaring them.
+
+### 11.3 Sharding
+
+Records do not have to live in the tree. A manifest may shard by kind or subject prefix:
+
+    { "shards": [
+        { "key": "kind=brain",   "store": "alias:models" },
+        { "key": "kind=release", "store": "https://records.example/keystone" } ] }
+
+Resolution consults local tiers first, then shards in declared order. A shard may be an alias (§9.3), a path, or a URI. An unreachable shard is `this_shard_unreachable` and never silently empty, because "no records" and "could not look" are different answers. A shard's records are still records: same identity, same verification, same tombstones.
+
+Sharding is what lets a large tree keep its `.this/` small and put records where they belong - a database, a registry, another repository - without the spec growing a server.
+
 ## 12. Merging
 
 Two records about the same subject merge by the **memstruct** contract, not by a rule invented here. The spec requires that a merge is a merge - it reports what it changed - and that an unresolvable conflict is a refusal, not a last-write-wins.
@@ -312,6 +369,17 @@ Two records about the same subject merge by the **memstruct** contract, not by a
 ## 14. Compatibility with 0.2.x
 
 A 0.2 tree has `identity.md`, `guidance.md`, `scope.md` and namespaces at the root, and no manifest. It is a valid **L1** tree under 3.0 with no changes; its root-level namespaces are read as `private` until the tree moves them under a tier, which is a move, not a rewrite. Adding `this.json` makes it L2; adding a record makes it L3. Nothing in 0.2 is deprecated - the container is the part of the spec that was already right.
+
+### 14.1 Migrations
+
+The spec ships `migrations/` the way a database does: numbered, forward-only, one file per change, each saying what it does and how to undo it in prose. A tree records what it has applied:
+
+    { "migrations": ["0001-root-namespaces-to-tiers"] }
+
+- Migrations are ordered and idempotent; running one twice is not an error, it is a no-op.
+- A tree that has not applied a migration its spec version requires is refused (`this_migration_unapplied`).
+- A migration takes a snapshot first (§9.2). That is what snapshots are for, and it is the difference between a migration and a hope.
+- The first migration is `0001-root-namespaces-to-tiers`, because 0.2 trees exist.
 
 ## 15. Security
 

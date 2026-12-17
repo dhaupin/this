@@ -83,3 +83,9 @@ Three gaps closed by decision. **Aliases** (SPEC 9.3): vant stays at `models/`; 
 **The password in the horcrux filename is intentional** - it boots a dev-friendly brain. The family law is only that `boot/` means an artifact that runs something; the format and the naming are the producer's business.
 
 **This spec is the canonical source of the glossary.** vant and packstruct are the primitives and protos these ideas came from; they were never a canonical source of truth, and that is what `.this` steps in to be.
+
+## 2026-12-05 - the spec grows an engine
+
+Six decisions, taken on the footing that this is infrastructure and not a prototype. A **dialect engine** so a tier can carry its own schemas and versions through the spec without forking it - four fields, one resolution order, add-or-tighten but never remove-or-loosen. **Receipts** as records, so a promotion without a receipt is refused and "who put this here" is answerable without a service. **Cascade, hierarchy and sharding** as resolution: a chain of parents child-first, a tree of declared children with one owner per record, and shards that may be an alias, a path or a URI with an unreachable shard refused rather than reported empty. **Migrations** numbered, forward-only, idempotent, snapshot-first, recorded in the manifest and refused when unapplied - the first is `0001-root-namespaces-to-tiers`. **Snapshot lint** rather than ownership: minimum fields, producer's business beyond that.
+
+Still open: who writes the record when a horcrux already carries its metadata inside the SVG (a subspec, deferred), and whether compare-and-swap belongs in vant's write path (a conversation, with a PR to vant's axolotl honing support allowed).

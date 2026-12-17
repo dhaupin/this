@@ -182,3 +182,19 @@ These are the places where three specs can disagree, found by writing 3.0 rather
 Gap 6 is the one I would fix first. A password in a filename is a convention, not a secret store, and the spec currently blesses the path without saying so. The fix is a sentence in `boot/`'s rules - the filename is a convenience for a single-user brain, and anything shared uses a secret reference - plus vant's own note that the same convention is not authentication.
 
 Gap 1 is the largest. Two layouts for one artifact is the kind of split that survives for years because each side is internally consistent. The cheapest resolution: vant reads `.this/` when it exists and falls back to `models/` when it does not, with `.this/` winning on conflict and a doctor reporting the disagreement rather than silently preferring one.
+
+## 13. Settled: dialects, receipts, cascade, hierarchy, sharding, migrations
+
+Six decisions, taken with the intent that this spec is infrastructure rather than a prototype.
+
+**The dialect engine (SPEC 4.1).** Tiers may want different schemas and versions as things pass through the spec, so the manifest declares dialects: `{ version, schemas?, optional? }`, schemas resolve per tier first then per tree, a dialect may add or tighten but never remove or loosen, and plugins and connectors identify themselves by dialect id. Four fields, one resolution order, one refusal per failure - because anything larger becomes a framework.
+
+**Receipts (SPEC 7.1).** Every state change that matters produces a receipt record: who, what, when, from where, and the hash of what moved. A promotion without one is refused. This is the audit-shaped part of the spec and it is first class from day one, not a later feature - "who put this here" is the first question an operator asks and the one most tools cannot answer.
+
+**Cascade, hierarchy and sharding (SPEC 11.1-11.3).** Cascade is a chain of parents resolved child-first; hierarchy is a tree of declared children with one owner per record; sharding puts records where they belong - an alias, a path, a URI - while resolution stays local-first and an unreachable shard is never silently empty.
+
+**Migrations (SPEC 14.1).** Numbered, forward-only, idempotent, snapshot-first, recorded in the manifest, and refused when unapplied. The first is `0001-root-namespaces-to-tiers`.
+
+**Snapshot lint (SPEC 9.2).** We lint `snapshot.json`, we do not own it. Minimum fields, producer's business beyond that, and a platform or operator that wants a stricter schema adopts one. If you do not want to lint, do not use it.
+
+**Still open.** Who writes the record when vant's horcrux already carries metadata inside the SVG - TBA, because it is a subspec and a can of worms, and the spec's only claim there is the lint. And whether CAS belongs in vant's write path: that needs a conversation, and a PR to vant's axolotl honing support is allowed and probably overdue.
