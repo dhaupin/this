@@ -62,3 +62,21 @@ A section list for the fresh document, so the pass is one shot:
 16. Open questions
 
 Nothing in that list is there because 2.0 had it. Every item either describes the folder, describes a record, or describes a rule an adopter can be checked against.
+
+## Native scale: tiers, groups and nodes
+
+A platform does not have one scope. It has a machine, a workspace, a project, a package, an artifact - and within each, tiers of service or environment. `.this` must run at every one of those levels, and the tiers inside a level are the adopter's, not the spec's. So the model is three things, not one:
+
+- **A scale** is a level of scope. A tree declares the scale it occupies and may declare children at a smaller scale. This is what cascade and hierarchy were reaching for.
+- **A tier** is a group inside a scale. Native, so a platform with free/pro/enterprise or dev/stage/prod does not have to invent a shape - it declares a taxonomy and the tree carries it.
+- **A node** is an addressable member: a record, a tree, a shard endpoint, a forge target.
+
+Everything the spec was treating as separate features collapses into these three. **Sharding** is a node group. **Mesh** is nodes plus edges. **Pods** are a group at a scale. **Cascade** is parent and child scales. **Remote and virtualized stores** are node addressing. **Travelers and ISO traces** are nodes with edges and receipts. That is why this is the right distillation: everyone already uses the shape, they just spell it differently.
+
+Validation splits cleanly across the colleagues: **govstruct** owns the taxonomy and the scale declarations (what groups may exist at a level, and whether a tree obeys them), **tresridge** owns the nodes and the edges (do they resolve, is the graph sound, does a node still point at what it claims). Neither one defines the shape - this spec does.
+
+## Decisions taken
+
+- **No conformance ladder.** L1/L2/L3 are 2.0 framing and are gone. A tree satisfies the spec or it does not.
+- **Snapshots return as a fifth type.** They were folded into `staging`; pulling them back out gives migrations a home, covers compatibility cases, and helps the vant and packstruct models. Migrations live in `snapshots/`.
+- **Scale, taxonomy, node are native.** Sharding, mesh, pods, cascade, remote and virtualized stores are instances of them rather than separate sections.

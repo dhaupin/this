@@ -163,3 +163,11 @@ In: states (public, private, local, staging), the manifest, records, receipts, t
 The rules are the product. The spec ships rules and the lint expectations that make them checkable; enforcement is the adopter's, and there is no partial credit and no shim to hide behind. "Follow the lint or you are not in the club" is the whole adoption story, which is what lets the rules stay short.
 
 Circle-back agenda in priority order: registry, secrets, dialect ids, staging permissions and escalations, resolution model (cascade, hierarchy, shards), the alias pointer path, `~/.this` in a committed manifest, remote shard trust and canonical model, our own manifest schemas, and evidence aliases for results that stay out of scope.
+
+## 2026-12-05 - native scale: tiers, groups and nodes; snapshots return
+
+Two decisions and one architecture note. **Snapshots come back as a fifth type** - they were folded into staging, and pulling them out gives migrations a home and covers the compatibility cases that staging was being asked to carry. **Scale, taxonomy and node become native**: a scale is a level of scope, a tier is a group inside a scale, a node is an addressable member. Sharding, mesh, pods, cascade, remote and virtualized stores all reduce to those three, which is the distillation that lets a platform with its own tiers run `.this` at every level of scope without the spec knowing what its tiers are called.
+
+Validation splits: govstruct owns the taxonomy and scale declarations, tresridge owns the nodes and edges. Neither defines the shape; this spec does.
+
+Also confirmed: no conformance ladder anywhere in v3. Any remaining L1 language is 2.0 residue.
