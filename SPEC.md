@@ -298,6 +298,8 @@ The **content root** is a Merkle hash over the manifest and the declared records
     contentRoot = sha256( manifest.sha256 ||
                           sort( kind + ":" + subject + ":" + payload.sha256 for every record ) )
 
+Identical triples are deduplicated, so a record that appears twice contributes once; a subject with two payloads contributes two triples and therefore a different root.
+
 Excluding `local/` is the whole property, not a detail: a root that includes machine-local content changes per machine, which would make every claim unverifiable. `util/` is excluded for the same reason - tooling is not content.
 
 A **name** is a claim layered on the identity: `@scope/name`. A tree without a claim reports as `this:unclaimed` and is still addressable by identity. That is what capture means - the tree was never invisible.

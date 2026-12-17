@@ -1,0 +1,23 @@
+name: test
+
+on:
+  push:
+    branches: [main, staging]
+  pull_request:
+
+jobs:
+  guard:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: refusal index
+        run: node scripts/check-refusals.cjs SPEC.md AGENTS.md
+      - name: refusal guard bites
+        run: node scripts/check-refusals.test.cjs
+      - name: content root vectors
+        run: node scripts/content-root.test.cjs
+      - name: dogfood tree
+        run: node scripts/content-root.cjs .this
