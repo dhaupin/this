@@ -153,3 +153,13 @@ Decisions taken on the review, before the 3.0 lock. These change the spec's voca
 **Also on the list:** law numbering repaired, law 6 refreshed for four states, `local/` given an entry rule into the ladder, and staging added alongside it.
 
 **Circling back later, explicitly:** the `.this-alias` pointer path, `~/.this` inside a committed manifest, the trust and canonical model for remote shards and how content is sifted and applied without clobbering, the full secrets spec, dialect ids (hash or reserved list), and our own `this.json` schemas.
+
+## 2026-12-05 - v3 is a from-scratch rewrite, and the rules are the product
+
+Mandate recorded in `labs/v3-rewrite-brief.md`: `.this` 3.0 keeps the folder name and nothing else. Conformance levels are out - a tree satisfies the spec or it does not. Migrations are out - the spec states rules and does not move anyone. Backwards compatibility is out. The word "tier" is out as a spec concept; ops organize tiers inside a state. Anything that exists because 2.0 had it goes unless it justifies itself from the four states, the records and the rules.
+
+In: states (public, private, local, staging), the manifest, records, receipts, tombstones, aliases (symlink and pointer, which is how adoption costs a link instead of a refactor), forges (stamp, clone, move, fork), dialects, and two pieces still to define - the registry and the secrets model.
+
+The rules are the product. The spec ships rules and the lint expectations that make them checkable; enforcement is the adopter's, and there is no partial credit and no shim to hide behind. "Follow the lint or you are not in the club" is the whole adoption story, which is what lets the rules stay short.
+
+Circle-back agenda in priority order: registry, secrets, dialect ids, staging permissions and escalations, resolution model (cascade, hierarchy, shards), the alias pointer path, `~/.this` in a committed manifest, remote shard trust and canonical model, our own manifest schemas, and evidence aliases for results that stay out of scope.
