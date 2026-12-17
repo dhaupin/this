@@ -381,19 +381,70 @@ The spec ships `migrations/` the way a database does: numbered, forward-only, on
 - A migration takes a snapshot first (§9.2). That is what snapshots are for, and it is the difference between a migration and a hope.
 - The first migration is `0001-root-namespaces-to-tiers`, because 0.2 trees exist.
 
-## 15. Security
+## 15. Forges: stamping, forging, cloning, artifacts
+
+A **forge** is a producer that creates or mutates a tree: coreforge stamps a site, monoforge stamps a repository, creadev mints a marketing site. `.this` does not run a forge and does not define one. It lets a tree say what forged it, from what, and prove it afterwards - because a tree that cannot say what made it is a tree nobody can safely upgrade.
+
+### 15.1 The origin record
+
+Every stamped tree carries an `origin` record under a tier (usually `private/`):
+
+    { "kind": "origin", "subject": "site",
+      "forge": { "id": "coreforge", "version": "1.9.0" },
+      "recipe": { "id": "site", "version": "2", "sha256": "..." },
+      "inputs": { "sha256": "..." }, "outputs": { "sha256": "..." },
+      "at": "...", "receipt": "sha256:...:receipt" }
+
+It answers three questions in one place: what made this tree, from which template, and can I prove the result is the one that was made. `origin` is written once and never edited; a re-stamp is a new origin record, and the old one stays.
+
+### 15.2 The recipe record
+
+A `recipe` record names the template a forge used: its id, version, content hash, and which forge understands it. Recipes are records like anything else, so a tree can pin one, verify it, and keep it after the forge's own copy has moved on. A recipe that is not a record is a template nobody can audit.
+
+### 15.3 Declaring forges
+
+    { "forges": [ { "id": "coreforge", "version": ">=1.9.0", "recipe": "site@2" } ] }
+
+A tree declares which forges may touch it. A forge that is not declared is refused (`this_forge_undeclared`), and a declared version that does not satisfy the range is `this_forge_version`. This is the dialect posture applied to producers: a tool says what it implements, a tree refuses what it does not have.
+
+### 15.4 Operations
+
+Four operations, one shape. Every one of them is receipt-bearing (§7.1): who ran it, with which forge version, from which recipe, producing which hash.
+
+| operation | what it does | refusal on misuse |
+| --- | --- | --- |
+| `stamp` | create a tree from a recipe | `this_origin_missing` - a stamp with no origin record |
+| `forge` | mutate an existing tree: sync, update, re-render | `this_origin_drift` - the tree no longer matches its origin |
+| `clone` | copy a tree under a new identity | `this_stamp_clobber` - a clone onto a tree that already has an origin |
+| `artifact` | produce a build artifact and record it | `this_record_missing` - an artifact with no record |
+
+Three rules make them safe:
+
+- **Idempotent.** A second stamp with the same inputs is a no-op, not a second origin. Running a forge twice must not produce two histories.
+- **Merging, never clobbering.** Stamping into a tree that already has a `.this/` merges by the memstruct contract, or refuses without an explicit `--merge`. The adopter's context is the one thing a forge must never destroy.
+- **An upgrade is a migration.** A new forge version produces a new origin record plus a migration (§14.1), never a silent rewrite of the tree.
+
+### 15.5 Offline verification
+
+`origin` and `recipe` carry hashes, so a tree can prove its lineage with no forge installed and no network. `this.verify` on an origin record recomputes the recipe hash and the outputs hash and reports `this_stale` when they disagree. A forge whose work cannot be verified offline is a forge nobody can audit, and the first thing an operator asks after an incident is "what made this and did it make the same thing twice".
+
+### 15.6 What the spec does not do
+
+It does not define recipes, template syntax, a forge's inputs, or how an artifact is built. A provider offers whatever it offers; the spec requires only that the tree records what happened, that the record verifies, and that a second run is a no-op rather than a second history. Recipes are a producer's business, exactly as `boot/` contents and snapshot lint are.
+
+## 16. Security
 
 - **A secret is never in a record.** `meta` is not a hiding place; a credential belongs in a secret reference, resolved by whatever holds it.
 - **`local/` is not a trust boundary.** It is uncommitted, so it is unaudited. A tool that reads `local/` must say so.
 - **Provenance is a disclosure.** A `public/` record's `producer` can leak more than its payload describes; a tree publishing records should assume `producer` is public too.
 
-## 16. Non-goals
+## 17. Non-goals
 
 - `.this/` is not a package registry. Records describe artifacts; they do not host them.
 - The spec does not police tool conventions, file formats inside namespaces, or how a tool renders a record.
 - No server. A record store that needs a server is a different specification.
 
-## 17. Quick start
+## 18. Quick start
 
     mkdir .this
     printf '# Project identity\n' > .this/identity.md
@@ -408,7 +459,7 @@ That is L1 and it is complete. To declare what the tree holds:
 
 To record an artifact, put it under `<namespace>/boot/`, write its record under a tier, and verify the hash. To read a tree, read the manifest first, then the tiers, then the namespaces.
 
-## 18. Open questions
+## 19. Open questions
 
 1. **Is `staging/` a tier or a state?** Settled: a tier, with the mixed axis named. It is the only tier that answers readiness, it owes no tombstone, and nothing blessed may reference it.
 2. **Do tiers nest namespaces, or sit beside them?** Settled: tiers nest namespaces. Nothing lives at the root but the manifest, so the path answers the audience question before the reader opens a file. The open part is what a 0.2 tree's root-level namespaces are called when it upgrades - legacy, read as `private`.

@@ -98,6 +98,13 @@ Two laws about the cast. **One writer per fact**: vant writes the horcrux record
 - **Exit:** a lane run leaves a record that `this-core` verifies, and a tampered record is reported stale by doctor.
 - **Boundary:** railyard routes; it does not own the grammar and does not re-implement verification.
 
+### W9 - forges (`dhaupin/this` spec + each forge)
+
+- **Goal:** a stamped tree can say what made it and prove it.
+- **Work:** `origin` and `recipe` records; `forges` in the manifest; the four operations and their refusals; offline verification of an origin record.
+- **Exit:** a stamped fixture verifies offline; a second stamp with the same inputs is a no-op; a stamp over an existing `.this/` refuses without `--merge`.
+- **Boundary:** the spec defines the records and refusals. coreforge, monoforge and creadev implement their own recipes; a recipe syntax in this repo is drift.
+
 ## 4. Sequencing
 
     W1  ->  W2  ->  W3  ->  W4
@@ -105,6 +112,8 @@ Two laws about the cast. **One writer per fact**: vant writes the horcrux record
               W7      W8     W5(read-side) -> W5(write-side, after Q5/Q7)
                        \
                         W6
+
+    W9 (records in this spec; each forge implements its own recipes)
 
 - W1 first, because everything else builds against frozen text.
 - W2 before W3, because tresridge needs a resolver to call.
