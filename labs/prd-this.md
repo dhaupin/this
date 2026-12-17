@@ -127,6 +127,8 @@ All three answer **audience**. `staging` would answer **readiness**. That is the
 
 Promotion is the existing law: re-declare into the target tier, then delete the staging copy - no tombstone, per rule 2.
 
+**Staging is also a sandbox, and that is an obligation the spec can state but not enforce.** A staging area earns its keep by letting a team test against production-like systems without risking production. The spec describes a directory, not a runtime, so it defines the purpose and leaves enforcement to the adopter: production access from staging is scoped and read-only by default, promotion is a distinct step that sanitizes secrets and personal data, failure is fail-closed, every staging artifact carries provenance, and nothing blessed may reference the pond. Anti-patterns are named so a doctor can refuse them - staging that writes to production, a production secret in `meta`, promotion that is a `git mv` with no check.
+
 **Cost, stated plainly.** A tier is a dialect. Only vant and packstruct need to carry it - the rest of the family inherits it through their rigging - but those two have to move in lockstep or the family ends up with three spellings of one idea, which is worse than the three tiers we have. This spec should write the rule, not lead alone: packstruct adds the root, vant adds the boot target, railyard's `state.json` learns the tier, and then this repo adopts it. Doing it in any other order produces a spec that no tree can follow.
 
 **Open part.** Is staging per-namespace or tree-wide? The nesting law says tree-wide with namespaces inside: `.this/staging/<namespace>/boot/`. That keeps the path reading the same way at every tier.

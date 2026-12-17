@@ -23,6 +23,7 @@ The naming is settled and checked rather than assumed. The directory is `.this/`
 - [ ] vant adds the `staging` boot target
 - [ ] railyard learns the tier in `state.json`
 - [ ] `this_ref_staging` refusal: a published record may not point into `staging/`, with a fixture that tries
+- [ ] staging sandbox obligations: a doctor check per adopter (read-only prod access declared, promotion sanitization step present, fail-closed flag)
 - [ ] decide the five open questions in the PRD (tier/namespace nesting, v0.2 default tier, who writes `local/`, manifest version semantics, public provenance budget)
 
 ## 2026-12-05 - staging is a tier, not a convention
@@ -32,3 +33,11 @@ Confirmed: the family rigging has a gap between `private` (every change owes a r
 One rule pays for the tier: nothing blessed may reference the landing pond. A `public/` or `private/` record whose `refs` point into `staging/` is refused (`this_ref_staging`), so "temporarily staged" cannot become a permanent invisible dependency.
 
 Only vant and packstruct need to carry the dialect; everything else inherits it through their rigging. Order: this writes the rule, packstruct adds the root, vant adds the boot target, railyard learns the tier in `state.json`.
+
+## 2026-12-05 - staging is a sandbox, enforced by adopters
+
+The tier exists so people can test against production-like systems without risking production. The spec cannot give anyone a sandbox - it describes a directory - but it can say what the directory is for, so an adopter has something to enforce rather than a folder to fill.
+
+SPEC 3.0 section 8.1 states five obligations: production access from staging is scoped and read-only by default; promotion sanitizes secrets and personal data as a distinct step; failure is fail-closed; every staging artifact carries provenance; and nothing blessed may reference the pond. It also names the anti-patterns a doctor can refuse - staging that writes to production, a production secret in `meta`, promotion by `git mv`, a public payload copied out of staging unchecked.
+
+The spec does not define a sandbox, a credential model or a redaction engine. A spec that owns those becomes a framework nobody can implement twice.

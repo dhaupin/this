@@ -137,6 +137,22 @@ The promotion ladder runs `local -> staging -> private -> public`. Each step is 
 
 **`staging/` is a landing pond, not a shelf.** It is the middle the other three cannot express: work that must be shared and visible but is explicitly disposable - a candidate bundle awaiting promotion, a brain mid-edit a collaborator needs to see, a CI artifact that must not be blessed. Without it that work either pollutes `private`, where every change owes a record and a tombstone, or hides in `local`, where nobody can see it and nothing is audited.
 
+### 8.1 Staging is a sandbox, and enforcing that is the adopter's job
+
+The reason to have `staging/` at all is that people need to test against production-like things without risking production. The spec cannot give you a sandbox - it describes a directory, not a runtime - but it can say what `staging/` is *for*, so an adopter has something to enforce against rather than a folder to fill.
+
+**The purpose, stated as an obligation on the adopter.** A tree that ships `staging/` commits to:
+
+1. **Production access from staging is scoped and read-only by default.** If staging needs a live system to be useful, it gets a credential that can read and cannot write. A staging area with production write credentials is not a sandbox, it is production with worse hygiene.
+2. **Promotion sanitizes.** Nothing moves from `staging/` into `private/` or `public/` without a check for secrets, personal data and internal references. The spec cannot run that check; it can require that the promotion is a distinct step where it happens.
+3. **Failure is fail-closed.** When a staging workflow is unsure whether it may write, it must not write. Ambiguity resolves to the safe side, because the cost of a false negative is a draft nobody sees and the cost of a false positive is a production incident.
+4. **Every staging artifact carries provenance.** A draft that leaks should be traceable to what produced it. That is the same `producer` field a record already has, and it is the reason to record staging artifacts at all even though they owe no tombstone.
+5. **Nothing blessed references it.** Already law 5a: `this_ref_staging`. A landing pond may depend on production; production may not depend on the landing pond.
+
+**What the spec does not do.** It does not define a sandbox, a credential model, a redaction engine or a promotion pipeline. Those are adopter business, and a spec that pretends to own them becomes a framework nobody can implement twice. The spec's contribution is the boundary - `staging/` is the one tier whose contents are expected to be wrong - and the obligations above, which a `this-core` validator or a tree's own gate can check.
+
+**Anti-patterns, named so they are refusable.** Staging that writes to production. Staging that holds a production secret in `meta`. Promotion that is a `git mv` with no sanitization step. A `public/` record whose payload was copied out of staging without a check. Each of these is a decision someone made once and then forgot, and each is the kind of thing a doctor can refuse.
+
 **`staging/` is ephemeral: no tombstone is owed.** `public/` and `private/` have a history contract; staging does not. That is the whole difference, and it is why the tier is worth a directory rather than a convention.
 
 A tier contains namespaces. `public/keystone/` and `private/keystone/` are two namespaces with one name and two audiences, which is deliberate: the same producer can publish a sanitized brain and keep the engineering one.
