@@ -28,6 +28,8 @@ Why now: railyard is building lanes for publish, data, money and memory (`dhaupi
 
 A namespace holds both, and the difference is a directory rather than a format. **Data** is flat and readable - identity, guidance, scope, a transcript - and needs no record, because a diff shows what changed. **Artifact** is an opaque bundle in `<namespace>/boot/` - a horcrux, a zip, a tarball, a dump - and needs a record, because nothing else can say what it is or prove the bytes are still the bytes.
 
+`boot/` is live and `snapshots/` is history - the same depth, the same namespace, the same tier, because both are artifacts and both answer to the same audience. A snapshot is immutable: it is added, never edited, and its id carries the time and the first bytes of its payload hash so it can be verified without trusting the folder name.
+
 `boot/` is deliberately the same place vant puts a brain's boot horcrux (`models/public/<brain>/boot/`), so a vant brain dropped into `.this/` keeps its own convention and gains a record without being reorganized.
 
 ## 3. The reconciliation: tiers and namespaces

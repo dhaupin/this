@@ -17,7 +17,10 @@ A `.this/` directory is a project's context and its record store in one place. T
       private/                           a tier: the project's own, in the repository
         keystone/
           identity.md guidance.md scope.md chain.md
-          boot/keystone-p_<password>.svg
+          boot/keystone-p_<password>.svg  the live artifact
+          snapshots/2026-12-05T21-40Z-9f2c/
+            snapshot.json                 the record
+            brain.svg                     the payload, as captured
       local/                             a tier: this machine only, gitignored
 
 ## 1. What `.this` is
@@ -37,8 +40,9 @@ It exists because the agent landscape is messy. Every tool brings a convention: 
 5. **One resolver.** Edges between records resolve through one grammar. A second resolver is how a graph becomes a pile.
 5a. **Nothing blessed may depend on the landing pond.** A `public/` or `private/` record whose `refs` point into `staging/` is refused (`this_ref_staging`). A published artifact must not rest on something disposable.
 6. **A namespace is a producer, a tier is an audience, and the tier contains the namespace.** Nothing lives at the `.this/` root but the manifest: every file is in `public/`, `private/` or `local/`, so the first question a reader asks is answered by the path.
-7. **Data is readable, artifacts are opaque.** A namespace holds both, and the difference is a directory: flat files are data a human or agent reads, `boot/` is an artifact a tool produced. An artifact needs a record; data does not.
-8. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
+7. **A capture is immutable.** `boot/` is live and may change; `snapshots/` is history and may not. A capture that can be edited is not evidence.
+8. **Data is readable, artifacts are opaque.** A namespace holds both, and the difference is a directory: flat files are data a human or agent reads, `boot/` is an artifact a tool produced. An artifact needs a record; data does not.
+9. **Compatibility is a law.** A 0.2 tree is a valid 3.0 tree with no manifest. Adopting 3.0 is additive or it is not adoption.
 
 ## 3. Conformance levels
 
@@ -211,6 +215,26 @@ A directory inside a tier is a **namespace**: a producer's own convention, conta
     .this/private/memory-bank/     another tool's memory, in its format
 
 The spec does not validate what is inside a namespace. It only requires that namespaces are directories, that they are not named after a tier, and that a namespace which produces records declares its kind in `this.json`.
+
+### 9.2 Snapshots: boot is live, snapshots are history
+
+`boot/` holds the artifact a tool ships now. `snapshots/` holds the ones it shipped before - a backup, a capture, an export, a dump, a pre-migration state, whatever the tool produced at a moment in time. They sit at the same depth, inside the same namespace and the same tier, because both are artifacts and both answer to the same audience:
+
+    .this/<tier>/<namespace>/
+      boot/                          live: the artifact in use
+      snapshots/<id>/                history: point-in-time captures
+        snapshot.json                the record
+        <payload>                    whatever the tool produced
+
+A snapshot is **immutable**. It is added, never edited; correcting one means adding another. That is the whole value of the directory - a capture that can change is not evidence.
+
+`<id>` is `YYYY-MM-DDTHH-MMZ-<sha256[:12]>`: the time it was taken and the first bytes of its payload hash, so two captures of the same bytes at different times are distinguishable, and either one can be verified without trusting the folder name.
+
+`snapshot.json` is a record with `kind: "snapshot"`, `payload.location` pointing at the payload beside it, and `refs` naming what it captured (`captured-from`). A snapshot is self-describing, so a directory can be moved, archived or handed to someone else without a lookup table.
+
+**Why not a fifth root.** `.this/snapshots/` would break the law that the path answers the audience question first, and it would make a snapshot's tier something to remember instead of something to read. A snapshot is a namespace's history, not a peer of its tiers. The same condition as branches applies in reverse: if snapshots ever need an audience of their own - a compliance archive a partner may read but whose live artifacts they may not - then the retention axis has become an audience axis, and a root earns its keep.
+
+**Retention is the adopter's business.** The spec requires that a snapshot is immutable and verifiable. It does not say how many to keep, when to take one, or what to do at the limit - a spec that owns retention becomes a backup product.
 
 ### 9.1 Two modes: data and artifact
 

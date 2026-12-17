@@ -28,6 +28,8 @@ The naming is settled and checked rather than assumed. The directory is `.this/`
 - [ ] staging flow: promotion requires a green gate and empties staging; a permanently full staging is refused
 - [ ] branches: `this_branch_write_main` refusal and reserved branch names, with a fixture that writes to `main` and must fail
 - [ ] branches: fast-forward merge into `staging/main/`, branch deleted on promotion
+- [ ] snapshots: `<tier>/<namespace>/snapshots/<id>/` with a colocated `snapshot.json`, immutable once written
+- [ ] snapshots: id is `YYYY-MM-DDTHH-MMZ-<sha256[:12]>`, so a capture verifies without trusting the folder name
 - [ ] decide the five open questions in the PRD (tier/namespace nesting, v0.2 default tier, who writes `local/`, manifest version semantics, public provenance budget)
 
 ## 2026-12-05 - staging is a tier, not a convention
@@ -61,3 +63,9 @@ Nothing writes staging directly any more: a change is proposed on `.this/staging
 A fifth root (`.this/branches/`) was considered and rejected. A branch is staging-tier material by nature - shared, visible, unapproved, disposable - so a separate root would duplicate the tier's rules under a new name and add a fifth dialect that vant and packstruct would have to carry. One tier with a branch dimension is one thing to implement; two roots is two.
 
 The condition that would reverse the decision is an audience difference, not a workflow difference: per-tenant branches, or a partner who may read a branch but not the pond.
+
+## 2026-12-05 - snapshots are history, not a root
+
+Backups, captures, exports, dumps and pre-migration states needed a home. They did not get a fifth root: a snapshot lives beside the live artifact at the same depth - `.this/<tier>/<namespace>/snapshots/<id>/` - because it is the same audience and the same producer, one point in time earlier. A root would have broken the law that the path answers the audience question first, and made a snapshot's tier something to remember instead of something to read.
+
+A snapshot is immutable, its id is `YYYY-MM-DDTHH-MMZ-<sha256[:12]>`, and a colocated `snapshot.json` records what it captured, so a directory can be archived or handed on without a lookup table. Retention is the adopter's business - the spec requires that a capture is immutable and verifiable, not how many to keep.
