@@ -1,19 +1,62 @@
 {
   "spec": "3.0.0",
-  "tiers": [
+  "states": [
     "public",
-    "staging",
     "private",
-    "local"
+    "local",
+    "staging"
   ],
-  "resolver": "refs",
   "kinds": {
     "brain": {
       "purpose": "an encrypted agent brain",
+      "schema": "kinds/brain.schema.json",
       "mediaType": "image/svg+xml"
     },
+    "snapshot": {
+      "purpose": "a point-in-time capture",
+      "schema": "kinds/snapshot.schema.json"
+    },
+    "receipt": {
+      "purpose": "a state change, recorded",
+      "schema": "kinds/receipt.schema.json"
+    },
     "tombstone": {
-      "purpose": "a deleted subject, recorded rather than implied"
+      "purpose": "a deleted subject, recorded",
+      "schema": "kinds/tombstone.schema.json"
+    },
+    "claim": {
+      "purpose": "a name claimed for an identity",
+      "schema": "kinds/claim.schema.json"
+    },
+    "grant": {
+      "purpose": "a principal bound to a role",
+      "schema": "kinds/grant.schema.json"
+    },
+    "approval": {
+      "purpose": "an approval of a state transition",
+      "schema": "kinds/approval.schema.json"
+    },
+    "escalation": {
+      "purpose": "a scoped, expiring waiver",
+      "schema": "kinds/escalation.schema.json"
+    },
+    "origin": {
+      "purpose": "what forged a tree",
+      "schema": "kinds/origin.schema.json"
+    },
+    "recipe": {
+      "purpose": "a template a forge understands",
+      "schema": "kinds/recipe.schema.json"
     }
-  }
+  },
+  "dialects": {
+    "core": {
+      "version": "3.0.0"
+    }
+  },
+  "taxonomy": {
+    "scale": "project",
+    "groups": []
+  },
+  "forges": []
 }

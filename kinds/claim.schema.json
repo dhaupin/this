@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "subject",
+    "producer",
+    "at",
+    "payload"
+  ],
+  "title": "claim",
+  "description": "a name claimed for an identity",
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]+:[a-z]+$"
+    },
+    "kind": {
+      "const": "claim"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1
+    },
+    "producer": {
+      "type": "string",
+      "minLength": 1
+    },
+    "at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "payload": {
+      "type": "object",
+      "required": [
+        "sha256",
+        "location"
+      ],
+      "properties": {
+        "sha256": {
+          "type": "string"
+        },
+        "mediaType": {
+          "type": "string"
+        },
+        "location": {
+          "type": "string"
+        }
+      }
+    },
+    "meta": {
+      "type": "object",
+      "required": [
+        "identity",
+        "claimant",
+        "proof",
+        "supersedes"
+      ],
+      "properties": {
+        "identity": {
+          "type": "string"
+        },
+        "claimant": {
+          "type": "string"
+        },
+        "proof": {
+          "type": "object"
+        },
+        "supersedes": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "refs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "rel",
+          "id"
+        ],
+        "properties": {
+          "rel": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "this.json",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "spec",
+    "kinds"
+  ],
+  "properties": {
+    "spec": {
+      "type": "string"
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "enum": [
+          "public",
+          "private",
+          "local",
+          "staging"
+        ]
+      },
+      "uniqueItems": true
+    },
+    "kinds": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "purpose",
+          "schema"
+        ],
+        "properties": {
+          "purpose": {
+            "type": "string",
+            "minLength": 1
+          },
+          "schema": {
+            "type": "string"
+          },
+          "mediaType": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "dialects": {
+      "type": "object"
+    },
+    "taxonomy": {
+      "type": "object",
+      "properties": {
+        "scale": {
+          "type": "string"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "forges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "version"
+        ]
+      }
+    },
+    "roles": {
+      "type": "object"
+    },
+    "shards": {
+      "type": "array"
+    },
+    "registry": {
+      "type": "object"
+    }
+  }
+}
