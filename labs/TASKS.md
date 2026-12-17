@@ -191,3 +191,9 @@ Two decisions were locked while designing. The **content root excludes `local/` 
 The registry's shape: identity is derived (`this:sha256:<root>`), names are claimed (`@scope/name`), a claim is a record with a proof kind, and the registry itself is an ordered hash-chained claim list that the spec never hosts. Secrets carry an optional fingerprint so a resolver can prove it resolved the right value without the record holding one, and resolution happens at use rather than at put. Permissions attach roles to principals, which are nodes, so "who" and "what" share one vocabulary; grants and revocations are append-only records; an escalation expires at use.
 
 Migrations are not a compatibility clause. The two known v2 folders are experimental stubs, never wired, but nobody knows what someone else adopted v2 for - so the mechanism is a snapshot before a change, which is what lets v3.1 change structure without pretending v2 never existed.
+
+## 2026-12-17 - `this:unclaimed` is a non-addressable sentinel URI, distinct from identity
+
+Issue #6 caught that §15.1 said an unclaimed tree "reports as `this:unclaimed`" without defining the string as a URI or specifying how it relates to `this:sha256:<content root>`, leaving tools free to invent incompatible formats (`this:unclaimed:<root>`, omitting `identity`, or treating `this:unclaimed` as addressable).
+
+Defined in §15.1 and tightened in `kinds/claim.schema.json`: `this:sha256:<content root>` (`^this:sha256:[a-f0-9]{64}$`) is the canonical, addressable identity URI present from birth; `this:unclaimed` is the exact, parameterless sentinel URI under the `this:` scheme representing an absent name (`@scope/name`), never the identity. Tools report both separately (`name: this:unclaimed`, `identity: this:sha256:<content root>`), never fuse them, and refuse `this:unclaimed` wherever an identity, claim name, or target is required.

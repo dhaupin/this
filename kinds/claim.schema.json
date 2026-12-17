@@ -59,7 +59,8 @@
       ],
       "properties": {
         "identity": {
-          "type": "string"
+          "type": "string",
+          "pattern": "^this:sha256:[a-f0-9]{64}$"
         },
         "claimant": {
           "type": "string"
