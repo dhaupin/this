@@ -177,6 +177,8 @@ These are the places where three specs can disagree, found by writing 3.0 rather
 | 9 | **Promotion receipts.** Who promoted what, when, from which branch. | this + railyard | "It is in private now" with no record of who put it there |
 | 10 | **A pack that ships a `.this/`.** Stamping a pack into a tree that already has one. | packstruct + memstruct | A stamp clobbers an adopter's context, which is the one thing that must never be clobbered |
 
+**Settled since first written:** gap 1 by aliases (§9.3) - vant stays at `models/`, and a tree points `.this/` at it with a symlink or a `.this-alias` file, read-only by default, because nobody is going to refactor for an untested folder; gap 3 by making this spec the canonical source of the glossary, with vant and packstruct as the primitives it is built from; and gap 6 as intentional - the password in the filename boots a dev-friendly horcrux, and the family law is only that `boot/` means "runs something".
+
 Gap 6 is the one I would fix first. A password in a filename is a convention, not a secret store, and the spec currently blesses the path without saying so. The fix is a sentence in `boot/`'s rules - the filename is a convenience for a single-user brain, and anything shared uses a secret reference - plus vant's own note that the same convention is not authentication.
 
 Gap 1 is the largest. Two layouts for one artifact is the kind of split that survives for years because each side is internally consistent. The cheapest resolution: vant reads `.this/` when it exists and falls back to `models/` when it does not, with `.this/` winning on conflict and a doctor reporting the disagreement rather than silently preferring one.

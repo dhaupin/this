@@ -75,3 +75,11 @@ A snapshot is immutable, its id is `YYYY-MM-DDTHH-MMZ-<sha256[:12]>`, and a colo
 Wrote down the ten places this, vant and packstruct can disagree, each with an owner. The two that matter most: gap 1, where a brain lives (vant's `models/public/<brain>/boot/` versus `.this/<tier>/<namespace>/boot/`) - two layouts for one artifact is the split that survives for years because each side is internally consistent; and gap 6, the password in the horcrux filename, which the spec now blesses as a path without saying it is a convention and not a secret store.
 
 The rest are a shared glossary (tier names, reserved subdirectory names), a version handshake, one writer for the record, CAS in vant's writes, a migration path for 0.2 trees, promotion receipts, and what happens when a pack ships a `.this/` into a tree that already has one.
+
+## 2026-12-05 - aliases, and this becomes the canonical glossary
+
+Three gaps closed by decision. **Aliases** (SPEC 9.3): vant stays at `models/`; a tree points `.this/<tier>/<namespace>` at it with a symlink or a `.this-alias` pointer file, read-only by default, because nobody refactors for an untested folder - they alias it. The tier is the path, not the target, so the same bytes can be private here and something else there. No chains, and a record written through an alias records the hop.
+
+**The password in the horcrux filename is intentional** - it boots a dev-friendly brain. The family law is only that `boot/` means an artifact that runs something; the format and the naming are the producer's business.
+
+**This spec is the canonical source of the glossary.** vant and packstruct are the primitives and protos these ideas came from; they were never a canonical source of truth, and that is what `.this` steps in to be.

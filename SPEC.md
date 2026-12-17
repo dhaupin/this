@@ -216,6 +216,29 @@ A directory inside a tier is a **namespace**: a producer's own convention, conta
 
 The spec does not validate what is inside a namespace. It only requires that namespaces are directories, that they are not named after a tier, and that a namespace which produces records declares its kind in `this.json`.
 
+### 9.3 Aliases: adopt without refactoring
+
+Nobody is going to move their files for an untested folder. A tree already has `models/`, `memory-bank/`, `.cursor/`, a `data/` directory - and the honest way to adopt `.this` is to **point at what exists**, not to demand a refactor. An alias is how a `.this/` describes a directory it does not own.
+
+Two forms, one meaning:
+
+    # a symlink
+    .this/private/keystone -> ../../../models/public/keystone
+
+    # a pointer file, for platforms and archives where symlinks do not survive
+    .this/private/keystone/.this-alias
+    { "target": "../../../models/public/keystone", "mode": "read-only" }
+
+Rules.
+
+- **Resolution happens before any read.** An alias resolves to a path inside the tree (relative), or to an absolute URI for a store that lives elsewhere. A record's `location` may name either the alias path or the target; both must verify to the same hash, or the record is stale.
+- **`mode` is `read-only` by default.** A write through a read-only alias is refused (`this_alias_read_only`). This is the safety property that makes aliasing acceptable at all: a `.this/` describing an existing directory must not be able to corrupt it by accident. `read-write` is opt-in, per alias, and says so in the file.
+- **An alias is not a tier.** `.this/private/keystone` pointing at `models/public/keystone` does not make the target public. **The tier is the path, not the target.** That is precisely why aliasing works: the same bytes can be `public` in one tree and `private` in another, and this spec only says which one it is *for this tree*.
+- **No chains.** An alias target may not itself be an alias (`this_alias_cycle`); resolution depth is one. A chain is a configuration problem pretending to be a feature.
+- **Provenance records the hop.** A record written through an alias names the target in `meta.alias`, so the receipt says where the bytes actually live.
+
+An alias is what makes this spec adoptable at infinity: a platform that has never heard of `.this` can ship a symlink and be conformant, and a tree with a decade of layout can describe itself without moving a file.
+
 ### 9.2 Snapshots: boot is live, snapshots are history
 
 `boot/` holds the artifact a tool ships now. `snapshots/` holds the ones it shipped before - a backup, a capture, an export, a dump, a pre-migration state, whatever the tool produced at a moment in time. They sit at the same depth, inside the same namespace and the same tier, because both are artifacts and both answer to the same audience:
@@ -243,9 +266,9 @@ A namespace holds two kinds of thing, and the difference is a directory, not a f
 | mode | where | what it is | record |
 | --- | --- | --- | --- |
 | **data** | anywhere in the namespace | flat files a human or agent reads and edits - identity, guidance, scope, a transcript, a prompt library | optional |
-| **artifact** | `<tier>/<namespace>/boot/` | one opaque bundle a tool produced - a horcrux SVG, a zip, a tarball, a database dump | **required** |
+| **artifact** | `<tier>/<namespace>/boot/` | an artifact that **boots or runs something** - a horcrux that restores a brain, a zip that unpacks a runtime, a dump that seeds a database | **required** |
 
-`boot/` is one level below the namespace root, which is one below the tier, the same place vant puts a brain's boot horcrux (`models/public/<brain>/boot/`), so a vant brain and a `.this` namespace agree about where the artifact goes without either learning a new convention.
+`boot/` is the directory whose name means "this runs something". The format inside is the tool's business: an SVG horcrux, a zip, a tarball, an image. The name is a promise about intent, not about bytes - which is why a password embedded in a filename (vant's `keystone-p_<password>.svg`) is a producer's convention and not a family law. `boot/` is one level below the namespace root, which is one below the tier, the same place vant puts a brain's boot horcrux (`models/public/<brain>/boot/`), so a vant brain and a `.this` namespace agree about where the artifact goes without either learning a new convention.
 
 Data needs no record because it is readable: a diff shows what changed, and a human can review it. An artifact is opaque, so its record is the only thing that can say what it is, what produced it, and whether the bytes are still the bytes. That is the whole reason the record layer exists, and it is why L3 requires a record for every artifact and none for data.
 
