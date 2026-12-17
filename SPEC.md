@@ -1,6 +1,6 @@
 # .this Specification - 3.0
 
-**Status:** Draft 3.0.0 (2026-12-05) · **Rewrite:** from scratch; 0.2 is abandoned, not migrated · **Packages:** `this-core` · **Repository:** `dhaupin/this`
+**Status:** 3.0.0-rc1 (2026-12-05) - release candidate · **Rewrite:** from scratch; 0.2 is abandoned, not migrated · **Packages:** `this-core` · **Repository:** `dhaupin/this`
 
 ## 0. What this is
 
@@ -9,6 +9,8 @@ A `.this/` directory is where a project keeps what it is, what it holds, and wha
 It exists because every tool brings its own convention: `.cursorrules`, `.clinerules`, `.windsurfrules`, `CLAUDE.md`, `AGENTS.md`, `memory-bank/`, and hundreds more. The spec does not converge them. It contains them, and it adds the thing none of them have: a record of what the project holds, provable without a server.
 
 `.this` is four things at once. A **lens**: it describes a tree without moving it, so adoption costs a symlink rather than a refactor. A **sanity check**: a record whose bytes drifted is stale and says so. An **interop surface**: any tool can read a state and a namespace without knowing which tool wrote them. And a **place for whatever** a project keeps, for any kind of project - a repository, a dataset, a game mod, a brain.
+
+This is a **release candidate**. The shapes are frozen for implementers: every remaining TBA is additive, and can add a field, a code or a section, but cannot change a shape that exists here. Anything that would is 3.1.
 
 3.0 defines the folder, the shapes, and the rules. It does not run anything, host anything, or enforce anything. **The rules are the product**: the spec ships the rules and the lint expectations that make them checkable, and an adopter that does not enforce them is not an adopter.
 
@@ -39,7 +41,7 @@ Nothing else lives at the root. A state contains namespaces; a namespace contain
 4. **Provenance is required.** A record that cannot say what produced it is a file, not a record.
 5. **A capture is immutable.** `boot/` is live and may change; `snapshots/` is history and may not.
 6. **Deletion is recorded, never implied.** Silence is not a deletion; it is a bug that looks like one.
-7. **Nothing blessed may reference staging.** A `public/` or `private/` record whose refs point into `staging/` is refused.
+7. **Nothing blessed may reference staging.** A `public/` or `private/` record whose refs point into `staging/` is refused (`this_ref_staging`).
 8. **One writer per fact.** The tool that knows a thing writes it; nobody re-derives what someone else wrote.
 9. **One resolver.** Edges resolve through one grammar. A second resolver is how a graph becomes a pile.
 10. **Adoption is one-way.** A consumer adopts the spec; the spec does not adopt a consumer's shape. What serves one tree is that tree's dialect, not a spec change.
@@ -69,9 +71,11 @@ Nothing else lives at the root. A state contains namespaces; a namespace contain
 4. every staging artifact carries provenance, so a leaked draft is traceable;
 5. nothing blessed references it (rule 7).
 
-**The staging flow.** Ingress is singular and reviewable; a gate runs before admission; approval is independent of authorship; others rebase and nobody force-pushes. A write declares the hash it expects to replace (`--if-match`), so a stale writer is refused rather than clobbering a collaborator. Realization promotes, and promotion empties the pond. Where a tree uses a branch model, the mapping is a `staging` branch, pull requests, CI, approval and no force-push - two implementations of one flow.
+An obligation a tree declares and does not meet is `this_unsatisfied`. The spec cannot check a promise; it can require that the promise is a declaration a doctor can read.
 
-**Branches.** Nothing is written to `staging/` directly. A change is proposed on `.this/staging/<branch>/<namespace>/` and reaches the pond by merging into `staging/main/`, which advances by fast-forward only. A write to `main` is refused. A branch is deleted after promotion; a branch that survives its promotion is a second pond.
+**The staging flow.** Ingress is singular and reviewable; a gate runs before admission; approval is independent of authorship; others rebase and nobody force-pushes. A write declares the hash it expects to replace (`--if-match`), so a stale writer is refused (`this_stale_write`) rather than clobbering a collaborator. Realization promotes, and promotion empties the pond. Where a tree uses a branch model, the mapping is a `staging` branch, pull requests, CI, approval and no force-push - two implementations of one flow.
+
+**Branches.** Nothing is written to `staging/` directly. A change is proposed on `.this/staging/<branch>/<namespace>/` and reaches the pond by merging into `staging/main/`, which advances by fast-forward only. A write to `main` is refused (`this_branch_write_main`). A branch is deleted after promotion; a branch that survives its promotion is a second pond.
 
 ## 4. The five types
 
@@ -129,6 +133,8 @@ Five, not more. A new need either fits one of these or it is not this spec's bus
 
 **Identity:** `id = "sha256:" + hex(sha256(payload bytes)) + ":" + kind`. Content-addressed and kind-scoped: the same bytes under the same kind is the same record; the same bytes under two kinds are two records, because a kind carries a schema and the schema is part of what the thing is.
 
+Two records may not share an id (`this_duplicate_id`). Identity is content-addressed, so a duplicate is either a copy that should be a reference or a collision that should stop the build.
+
 ## 7. Lifecycle
 
 **put -> resolve -> verify.**
@@ -140,6 +146,8 @@ Five, not more. A new need either fits one of these or it is not this spec's bus
 | verify | the payload still hashes to `payload.sha256` and the record still matches its schema | `this_stale` |
 
 A tool that writes a record without verifying it has written a claim, not a record.
+
+An artifact under a `boot/` with no record is refused (`this_record_missing`). The record is the only thing that can say what the artifact is and prove the bytes are still the bytes.
 
 ## 8. Receipts
 
@@ -269,7 +277,8 @@ A forge creates or mutates a tree: coreforge stamps a site, monoforge stamps a r
 - **Idempotent.** A second stamp with the same inputs is a no-op, not a second history.
 - **Merging, never clobbering.** Stamping into a tree that already has a `.this/` merges by the memstruct contract, or refuses without an explicit `--merge`.
 - **A new forge version is a snapshot plus an origin record**, never a silent rewrite.
-- **Declared forges only.** A forge not listed in the manifest is refused (`this_forge_undeclared`).
+- **Declared forges only.** A forge not listed in the manifest is refused (`this_forge_undeclared`); a declared forge at a version outside its range is `this_forge_version`.
+- **Drift is detectable.** A tree that no longer matches its origin is `this_origin_drift`, and `verify` reports it rather than repairing it.
 
 **Offline verification.** Origin and recipe carry hashes, so a tree proves its lineage with no forge installed and no network. A forge whose work cannot be verified offline is one nobody can audit.
 
