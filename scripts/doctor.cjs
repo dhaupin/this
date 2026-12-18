@@ -46,6 +46,12 @@ function doctor(root) {
   }
   if (!kinds.tombstone) add('this_kind_undeclared', 'this.json#kinds', 'the reserved kind tombstone must be declared');
 
+  const RESERVED = new Set([...STATES, 'boot', 'snapshots', 'util', 'main', 'this']);
+  for (const id of Object.keys(m.dialects || {})) {
+    if (RESERVED.has(id)) add('this_dialect_reserved', `this.json#dialects.${id}`, 'a dialect id may not take a reserved word');
+  }
+  const roles = new Set(Object.keys(m.roles || {}));
+
   // Aliases: a symlink or a `.this-alias` pointer, read-only by default.
   // Depth is one - a target that is itself an alias is a configuration problem,
   // not a feature - and a target that does not resolve is not "empty".
@@ -74,6 +80,7 @@ function doctor(root) {
   }
 
   const ids = new Map();
+  const idState = new Map();
   const refs = [];
   for (const st of STATES) {
     const dir = path.join(root, st);
@@ -90,21 +97,35 @@ function doctor(root) {
       if (!r.kind) { add('this_schema_invalid', rel, 'not a record: no kind'); continue; }
       for (const f of RECORD_FIELDS) if (!r[f]) add('this_schema_invalid', rel, `missing ${f}`);
       if (!kinds[r.kind]) add('this_kind_undeclared', rel, `kind not declared: ${r.kind}`);
+      if (r.meta && r.kind === 'grant') {
+        if (r.meta.revoked === true) add('this_grant_revoked', rel, 'grant is revoked');
+        if (r.meta.expires && Date.parse(r.meta.expires) < Date.now()) add('this_grant_expired', rel, `grant expired at ${r.meta.expires}`);
+        if (r.meta.role && roles.size && !roles.has(r.meta.role)) add('this_role_unknown', rel, `role not declared: ${r.meta.role}`);
+      }
+      if (r.meta && r.kind === 'escalation' && r.meta.expires && Date.parse(r.meta.expires) < Date.now()) {
+        add('this_escalation_expired', rel, `escalation expired at ${r.meta.expires}`);
+      }
       if (r.payload && r.payload.sha256) {
         const expected = `sha256:${r.payload.sha256}:${r.kind}`;
         if (r.id !== expected) add('this_schema_invalid', rel, `id does not match payload and kind (expected ${expected})`);
         if (ids.has(r.id)) add('this_duplicate_id', rel, `id already used by ${ids.get(r.id)}`);
-        else ids.set(r.id, rel);
+        else { ids.set(r.id, rel); idState.set(r.id, st); }
         if (r.payload.location) {
           const loc = path.join(root, r.payload.location);
           if (!fs.existsSync(loc)) add('this_payload_missing', rel, `payload not found: ${r.payload.location}`);
           else if (sha(fs.readFileSync(loc)) !== r.payload.sha256) add('this_stale', rel, 'payload no longer matches payload.sha256');
         }
       }
-      for (const ref of r.refs || []) refs.push({ rel, id: ref.id });
+      for (const ref of r.refs || []) refs.push({ rel, id: ref.id, state: st });
     }
   }
-  for (const { rel, id } of refs) if (id && !ids.has(id)) add('this_ref_unresolved', rel, `ref target not found: ${id}`);
+  for (const { rel, id, state } of refs) {
+    if (!id) continue;
+    if (!ids.has(id)) { add('this_ref_unresolved', rel, `ref target not found: ${id}`); continue; }
+    if (idState.get(id) === 'staging' && state !== 'staging') {
+      add('this_ref_staging', rel, `blessed record references staging: ${id}`);
+    }
+  }
 
   found.sort((a, b) => (a.code + a.where).localeCompare(b.code + b.where));
   return { found, fatal: false };

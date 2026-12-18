@@ -7,7 +7,7 @@ Every refusal in `SPEC.md` §18, with one of two statuses and the reason.
 
 The rule this file exists to enforce: **a code is either thrown by code here, or it says who throws it.** Silence is not a status. `scripts/check-coverage.cjs` fails if a code is missing, duplicated, invented, or if an `implemented` row names a script that does not exist.
 
-Current: **13 implemented, 30 adopter-enforced, 43 total.**
+Current: **19 implemented, 24 adopter-enforced, 43 total.**
 
 | code | status | where | why |
 | --- | --- | --- | --- |
@@ -18,7 +18,7 @@ Current: **13 implemented, 30 adopter-enforced, 43 total.**
 | `this_stale` | implemented | scripts/doctor.cjs | a payload no longer hashes to its record |
 | `this_stale_write` | adopter | write path | needs the principal and the expected hash at write time; this-core or a gate |
 | `this_branch_write_main` | adopter | write path | a write targeting staging/main is only visible to the writer |
-| `this_ref_staging` | adopter | doctor, next pass | checkable from files; not implemented yet |
+| `this_ref_staging` | implemented | scripts/doctor.cjs | a blessed record references a record that lives in staging |
 | `this_receipt_missing` | adopter | promotion gate | needs to know which changes owe a receipt |
 | `this_record_missing` | adopter | doctor, next pass | checkable from files; blocked on defining what counts as an artifact |
 | `this_duplicate_id` | implemented | scripts/doctor.cjs | two records share one id |
@@ -27,7 +27,7 @@ Current: **13 implemented, 30 adopter-enforced, 43 total.**
 | `this_taxonomy_invalid` | adopter | govstruct | a group named as a state is a policy error |
 | `this_dialect_unknown` | adopter | this-core | requires knowing which dialects are implemented |
 | `this_dialect_version` | adopter | this-core | requires negotiated ranges |
-| `this_dialect_reserved` | adopter | this-core | checkable from the manifest; not implemented yet |
+| `this_dialect_reserved` | implemented | scripts/doctor.cjs | a dialect id takes a state name or another reserved word |
 | `this_forge_undeclared` | adopter | forge / this-core | a forge must be declared before it writes |
 | `this_forge_version` | adopter | forge / this-core | a version outside its range |
 | `this_origin_missing` | adopter | forge | a stamp that produced no origin record |
@@ -47,12 +47,12 @@ Current: **13 implemented, 30 adopter-enforced, 43 total.**
 | `this_claim_cycle` | implemented | scripts/registry.cjs | a supersede that does not name the current claim |
 | `this_secret_unresolved` | adopter | secret adapter | no resolver implementation yet |
 | `this_secret_fingerprint_mismatch` | adopter | secret adapter | needs a resolved value to compare |
-| `this_role_unknown` | adopter | doctor, next pass | checkable from the manifest |
+| `this_role_unknown` | implemented | scripts/doctor.cjs | a grant names a role the manifest does not declare |
 | `this_permission_denied` | adopter | write path | needs the principal at the moment of the write |
-| `this_grant_expired` | adopter | doctor, next pass | checkable from grant records |
-| `this_grant_revoked` | adopter | doctor, next pass | checkable from grant records |
+| `this_grant_expired` | implemented | scripts/doctor.cjs | a grant expiry has passed |
+| `this_grant_revoked` | implemented | scripts/doctor.cjs | a grant record carries revoked: true |
 | `this_approval_missing` | adopter | promotion gate | a promotion with no approval record |
-| `this_escalation_expired` | adopter | doctor, next pass | checked at use, not at creation |
+| `this_escalation_expired` | implemented | scripts/doctor.cjs | an escalation expiry has passed |
 | `this_escalation_scope` | adopter | doctor, next pass | checkable from the manifest's taxonomy |
 
 ## What "implemented" buys
