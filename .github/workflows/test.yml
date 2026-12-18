@@ -19,6 +19,10 @@ jobs:
         run: node scripts/check-refusals.test.cjs
       - name: content root vectors
         run: node scripts/content-root.test.cjs
+      - name: refusal coverage
+        run: node scripts/check-coverage.cjs
+      - name: coverage bites
+        run: node scripts/check-coverage.test.cjs
       - name: registry bites
         run: node scripts/registry.test.cjs
       - name: doctor bites
